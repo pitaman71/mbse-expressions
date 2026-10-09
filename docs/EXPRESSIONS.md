@@ -469,6 +469,10 @@ alike only there.
 
 ## Open questions
 
+- **Removing Basic** (Resolved): what replaces it as the vocabulary of constraints over mbse-schemas' data, with its
+  three-valued evaluation; what mbse-patterns' predicates extend instead; which interoperation dialects take its value
+  domains (IEEE 754, IEEE 1164, integers of a width); and how translators through Basic become transform steps.
+
 - **Resolving constraints.** A constraint binds variables and is resolvable in any direction
   ([MBSE.md](../MBSE.md#what-a-specification-is-made-of)): `total = sum(items)` determines `total` from `items`, and
   restricts `items` given `total`. The evaluators compute only forward, from values bound to every variable an
@@ -494,6 +498,15 @@ alike only there.
   unit that groups expressions, which no dialect has yet.
 
 ## Resolved
+
+- **Dialects hold the semantics of datatypes and operations; Basic is to be removed**, as the user decided (recorded
+  completely in mbse-schemas' FRAMEWORK.md, Resolved, "Semantics of datatypes and operations belong to dialects"):
+  mbse-expressions gives the ability to define dialects, each a vocabulary of datatypes, scalars included, and the
+  syntax of operations over them; dialects exist for each programming language's built-ins and for interoperation
+  types such as IEEE 754; a neutral Basic dialect "seems like it may have been a mistake and should be removed"; and
+  translating expressions and statements across language boundaries is part of the gamified-transforms process
+  (mbse-patterns' `Transforms`, prototyped in mbse-codegen-python), not of pairwise translators of their own. Nothing
+  is removed yet: see Open questions, Removing Basic.
 
 - Basic compares everything but reference objects deeply, through the visitor protocols, as mbse-schemas' equality
   does under a schema: value objects, union and intersection values, records and collections are equal when what each
