@@ -469,9 +469,13 @@ alike only there.
 
 ## Open questions
 
-- **Removing Basic** (Resolved): what replaces it as the vocabulary of constraints over mbse-schemas' data, with its
-  three-valued evaluation; what mbse-patterns' predicates extend instead; which interoperation dialects take its value
-  domains (IEEE 754, IEEE 1164, integers of a width); and how translators through Basic become transform steps.
+- **Removing Basic** (Resolved): Basic's successor is the ISO/IEC 11404 dialect, which defines 11404's datatypes
+  entirely (with mbse-schemas' `OfName`, `Intersects` and `Unions`) and their operations, and keeps Basic's expression
+  kinds and three-valued evaluation (mbse-schemas' FRAMEWORK.md, Resolved). Open: how it supplies how its values are
+  held, encoded and compared; which standards' dialects take Basic's other value domains (IEEE 754, IEEE 1164, C's
+  fixed-width integers); Basic's collection operations go (decided: the quantifier stays, over an adjacency or a projection; other
+  aggregate operations come from standards' or languages' dialects); and how translators through
+  Basic become transform steps.
 
 - **Resolving constraints.** A constraint binds variables and is resolvable in any direction
   ([MBSE.md](../MBSE.md#what-a-specification-is-made-of)): `total = sum(items)` determines `total` from `items`, and
@@ -503,8 +507,11 @@ alike only there.
   completely in mbse-schemas' FRAMEWORK.md, Resolved, "Semantics of datatypes and operations belong to dialects"):
   mbse-expressions gives the ability to define dialects, each a vocabulary of datatypes, scalars included, and the
   syntax of operations over them; dialects exist for each programming language's built-ins and for interoperation
-  types such as IEEE 754; a neutral Basic dialect "seems like it may have been a mistake and should be removed"; and
-  translating expressions and statements across language boundaries is part of the gamified-transforms process
+  types such as IEEE 754; a neutral Basic dialect "seems like it may have been a mistake and should be removed",
+  the mistake being "the attempt to invent a neutral type system ... we should model standards not invent them", so
+  that Basic's value domains go (to mbse-schemas' palette, and to dialects modeling IEEE 754, IEEE 1164 and each
+  language's built-ins) while its expression kinds, its operations over the palette and its three-valued evaluation
+  stay, as the palette's dialect, the base that predicates extend; and translating expressions and statements across language boundaries is part of the gamified-transforms process
   (mbse-patterns' `Transforms`, prototyped in mbse-codegen-python), not of pairwise translators of their own. Nothing
   is removed yet: see Open questions, Removing Basic.
 
