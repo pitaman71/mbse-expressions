@@ -1,39 +1,7 @@
 mutations:
 - upsert:
     exists:
-    - symbols:
-        '0':
-          schema:
-          - $schema: References.OfObject
-            path:
-              singleton: '.'
-              next:
-                entry:
-                  i: schemas
-                  o: ''
-                  properties:
-                    name: Expressions
-                  next:
-                    entry:
-                      i: schemas
-                      o: ''
-                      properties:
-                        name: ISOIEC11404
-                      next:
-                        entry:
-                          i: schemas
-                          o: ''
-                          properties:
-                            name: Expressions
-                          next:
-                            entry:
-                              i: schemas
-                              o: ''
-                              properties:
-                                name: Dialect
-                              next:
-                                target: {}
-      spec:
+    - spec:
       - '0':
         - as_adjacency:
             name: domains
@@ -213,3 +181,35 @@ mutations:
                       mutations:
                       - set:
                           value: ISO/IEC 11404:2007
+      symbols:
+        '0':
+          schema:
+          - $schema: References.OfObject
+            path:
+              singleton: '.'
+              next:
+                entry:
+                  i: schemas
+                  o: ''
+                  properties:
+                    name: Expressions
+                  next:
+                    entry:
+                      i: schemas
+                      o: ''
+                      properties:
+                        name: ISOIEC11404
+                      next:
+                        entry:
+                          i: schemas
+                          o: ''
+                          properties:
+                            name: Expressions
+                          next:
+                            entry:
+                              i: schemas
+                              o: ''
+                              properties:
+                                name: Dialect
+                              next:
+                                target: {}
