@@ -1,39 +1,7 @@
 mutations:
 - upsert:
     exists:
-    - symbols:
-        '0':
-          schema:
-          - $schema: References.OfObject
-            path:
-              singleton: '.'
-              next:
-                entry:
-                  i: schemas
-                  o: ''
-                  properties:
-                    name: Expressions
-                  next:
-                    entry:
-                      i: schemas
-                      o: ''
-                      properties:
-                        name: SystemV
-                      next:
-                        entry:
-                          i: schemas
-                          o: ''
-                          properties:
-                            name: AMD64
-                          next:
-                            entry:
-                              i: schemas
-                              o: ''
-                              properties:
-                                name: Dialect
-                              next:
-                                target: {}
-      spec:
+    - spec:
       - '0':
         - as_adjacency:
             name: domains
@@ -738,3 +706,35 @@ mutations:
                       mutations:
                       - set:
                           value: 'System V Application Binary Interface, AMD64 Architecture Processor Supplement'
+      symbols:
+        '0':
+          schema:
+          - $schema: References.OfObject
+            path:
+              singleton: '.'
+              next:
+                entry:
+                  i: schemas
+                  o: ''
+                  properties:
+                    name: Expressions
+                  next:
+                    entry:
+                      i: schemas
+                      o: ''
+                      properties:
+                        name: SystemV
+                      next:
+                        entry:
+                          i: schemas
+                          o: ''
+                          properties:
+                            name: AMD64
+                          next:
+                            entry:
+                              i: schemas
+                              o: ''
+                              properties:
+                                name: Dialect
+                              next:
+                                target: {}

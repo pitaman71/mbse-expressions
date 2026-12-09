@@ -3178,8 +3178,8 @@ relation with properties (its CAP-117).
      corpus's `standards` regenerated (C23's entries flagged `after`, the edition not), its JSON byte-identical in both
      languages. A journal (mbse-schemas' `Changes`) leaves out every entry linking a schema object, so `HasStandard`'s
      entries and their flags reach no follow and no cache layer, mbse-schemas' limit, a separate question for the
-     user, not worked around here. The version: 0.17.0, the standards' data changed and `editions_spec`'s signature
-     (PRI-031); mbse-schemas 0.37.0 pinned.
+     user, not worked around here. The version: 0.18.0, the standards' data changed and `editions_spec`'s signature
+     (PRI-031); brought up to date with 0.17.0 (#86), mbse-schemas 0.47.0 pinned.
 
 ## What stage 2b needed (done)
 
