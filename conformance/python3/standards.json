@@ -4,48 +4,6 @@
       "upsert": {
         "exists": [
           {
-            "symbols": {
-              "0": {
-                "schema": [
-                  {
-                    "$schema": "References.OfObject",
-                    "path": {
-                      "singleton": ".",
-                      "next": {
-                        "entry": {
-                          "i": "schemas",
-                          "o": "",
-                          "properties": {
-                            "name": "Expressions"
-                          },
-                          "next": {
-                            "entry": {
-                              "i": "schemas",
-                              "o": "",
-                              "properties": {
-                                "name": "Framework"
-                              },
-                              "next": {
-                                "entry": {
-                                  "i": "schemas",
-                                  "o": "",
-                                  "properties": {
-                                    "name": "Standard"
-                                  },
-                                  "next": {
-                                    "target": {}
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                ]
-              }
-            },
             "spec": [
               {
                 "0": [
@@ -1715,7 +1673,49 @@
                   }
                 ]
               }
-            ]
+            ],
+            "symbols": {
+              "0": {
+                "schema": [
+                  {
+                    "$schema": "References.OfObject",
+                    "path": {
+                      "singleton": ".",
+                      "next": {
+                        "entry": {
+                          "i": "schemas",
+                          "o": "",
+                          "properties": {
+                            "name": "Expressions"
+                          },
+                          "next": {
+                            "entry": {
+                              "i": "schemas",
+                              "o": "",
+                              "properties": {
+                                "name": "Framework"
+                              },
+                              "next": {
+                                "entry": {
+                                  "i": "schemas",
+                                  "o": "",
+                                  "properties": {
+                                    "name": "Standard"
+                                  },
+                                  "next": {
+                                    "target": {}
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
           }
         ]
       }
