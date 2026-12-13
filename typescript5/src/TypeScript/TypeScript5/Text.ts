@@ -31,10 +31,9 @@ const { ValueError } = Errors;
 
 // Expressions' precedence, loosest first: an operand is parenthesized when its precedence is below what its place
 // needs. `new` is written with its arguments, so it binds as a member does.
-export const SEQUENCE = 0, ASSIGN = 1;
+export const SEQUENCE = 0, ASSIGN = 1, UNARY = 15, MEMBER = 18;
 const CONDITIONAL = 2, COALESCE = 3, OR = 4, AND = 5, BOR = 6, BXOR = 7, BAND = 8,
-  EQUALITY = 9, RELATIONAL = 10, SHIFT = 11, ADD = 12, MULTIPLY = 13, POWER = 14, UNARY = 15, POSTFIX = 16, NEW = 17,
-  MEMBER = 18, PRIMARY = 19;
+  EQUALITY = 9, RELATIONAL = 10, SHIFT = 11, ADD = 12, MULTIPLY = 13, POWER = 14, POSTFIX = 16, NEW = 17, PRIMARY = 19;
 const BINARY: Record<string, number> = {
   "==": EQUALITY, "!=": EQUALITY, "===": EQUALITY, "!==": EQUALITY, "<": RELATIONAL, "<=": RELATIONAL,
   ">": RELATIONAL, ">=": RELATIONAL, in: RELATIONAL, instanceof: RELATIONAL, "<<": SHIFT, ">>": SHIFT, ">>>": SHIFT,

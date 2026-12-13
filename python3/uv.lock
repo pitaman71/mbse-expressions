@@ -464,7 +464,7 @@ wheels = [
 
 [[package]]
 name = "mbse-expressions"
-version = "0.18.0"
+version = "0.18.1"
 source = { editable = "." }
 dependencies = [
     { name = "mbse-schemas" },
