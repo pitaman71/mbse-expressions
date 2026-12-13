@@ -6,6 +6,7 @@
 export * as ECMAScript from "./ECMAScript.js";
 export * as Domains from "./Domains.js";
 export * as Expressions from "./Expressions.js";
+export * as Nodes from "./Nodes.js";
 export * as Simplifiers from "./Simplifiers.js";
 export * as Text from "./Text.js";
 export { define, install } from "./Expressions.js";
