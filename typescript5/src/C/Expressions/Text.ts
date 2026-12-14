@@ -38,7 +38,7 @@ const { ValueError } = Errors;
 
 /** Precedence, loosest first, as mbse-programs' printer numbers it: an operand is parenthesized when its precedence is
  * below what its place needs; the binary operators' are between, by `BINARY`. */
-const [COMMA, ASSIGNMENT, CONDITIONAL, UNARY, POSTFIX, PRIMARY] = [0, 1, 2, 15, 16, 17];
+export const [COMMA, ASSIGNMENT, CONDITIONAL, UNARY, POSTFIX, PRIMARY] = [0, 1, 2, 15, 16, 17];
 
 const BINARY: Readonly<Record<string, number>> = {
   ",": COMMA, "||": 3, "&&": 4, "|": 5, "^": 6, "&": 7, "==": 8, "!=": 8, "<": 9, ">": 9, "<=": 9, ">=": 9, "<=>": 10,
