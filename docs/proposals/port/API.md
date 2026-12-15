@@ -3221,8 +3221,8 @@ do, through `alternative`: "follow C all the way".
      the branch after a conditional, the labels of a conditional's items (`argument 0`, `alternative: argument 0`),
      the editions; the several-container checks of `make` (a form without sizes, sizes that do not add up), which
      SVD-02 held, moved to SVC-05's `solve ... before`. FRM-02's and the corpus's samples and FRM-13's and FRM-14's
-     tables follow. The completeness data maps slang's `ElsIfDirective` and `ElseDirective` to the kinds. Tutorial
-     8.17 rerun in both languages.
+     tables follow. The completeness data maps slang's `ElsIfDirective` and `ElseDirective` to the kinds: 230 of
+     slang's 533 syntax kinds mapped, 303 not, where stage 6 had 229 and 304. Tutorial 8.17 rerun in both languages.
 459. **The version**: 0.19.0, a breaking change (PRI-031): the Preprocessor's schemas and wire format changed.
 
 ## What stage 2b needed (done)
