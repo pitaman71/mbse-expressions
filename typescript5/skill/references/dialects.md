@@ -110,7 +110,7 @@ to analyze it.
    `Assertions`', `randomize() with`'s items `Constraints`', among them the Preprocessor's directives and comments. Each
    reads the others' terms, so a tree mixing them is validated and printed from any of their holders; install all six,
    in any order, after the standard dialects. A binding kind refines `Let` (`foreach`, an array method's `with`); a kind
-   may hold several lists of terms (`solve a before b`, an `` `ifdef ``'s items and its `` `else ``'s), each read apart.
+   may hold several lists of terms (`solve a before b`), each read apart.
    Each records the IEEE editions that have its kinds, and simplification folds SystemVerilog's expressions by IEEE
    1800-2023 (suite SVS), a `matches` with a constant, wildcard or variable pattern among them, leaving the
    sublanguages' kinds in the residual, named.

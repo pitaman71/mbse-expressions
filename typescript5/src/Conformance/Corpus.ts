@@ -569,8 +569,8 @@ export function cases(store: any): Map<string, Case> {
         (i: any) => i.uniqueconstraint((q: any) => q.set([that, sv.span(1n, 2n)])),
     ])));
 
-  // --- systemverilog_preprocessor: every kind of SystemVerilog's Preprocessor and its helper, in a conditional
-  // directive, its items, an `elsif` and an `else` --- the text: `ifdef (A && !B), its items each on its line,
+  // --- systemverilog_preprocessor: every kind of SystemVerilog's Preprocessor, in a conditional directive, its
+  // items, an `elsif` and an `else` --- the text: `ifdef (A && !B), its items each on its line,
   // `elsif C, `resetall, `else, skipped;, `endif
   const preprocessor = SVPreprocessor.Expressions.DIALECT.spec((u: any) => u.ifdefdirective((d: any) => d
         .condition((c: any) => c.parenthesizedexpression((p: any) => p.expression(sv.binary("&&", sv.identifier("A"), sv.unary("!", sv.identifier("B"))))))
@@ -586,8 +586,9 @@ export function cases(store: any): Map<string, Case> {
             (i: any) => i.comment((r: any) => r.text(" block ").block(true)),
             (i: any) => i.macrousage((r: any) => r.name(identifier("MAX")).arguments("1, 2")),
         ])
-        .branches([(b: any) => b.name(identifier("C")).items([(i: any) => i.otherdirective((r: any) => r.text("`resetall"))])])
-        .alternative([(i: any) => i.disabledtext((r: any) => r.text("skipped;"))]).has_else(true)));
+        .alternative((a: any) => a.elsifdirective((b: any) => b.name(identifier("C")).items([
+            (i: any) => i.otherdirective((r: any) => r.text("`resetall"))]).alternative((e: any) => e.elsedirective(
+                (r: any) => r.items([(i: any) => i.disabledtext((t: any) => t.text("skipped;"))])))))));
 
   // --- python_types: every kind of Python's Types, nested where a type expression stands, and a type expression of
   // Python3's kinds --- the text: T: list[int] | None = **P = *Ts = *tuple[int, ...]

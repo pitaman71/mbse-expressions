@@ -15,29 +15,36 @@
  *   subterm being one: `Expressions`', `Types`', `Patterns`', `Assertions`' and `Constraints`'.
  * - The directives (22): `includedirective` (`` `include "path" ``, or `<path>` where `system`), `definedirective`
  *   (`` `define name(parameters) body ``, its body as written), `undefdirective`, `timescaledirective` (`` `timescale 1ns
- *   / 1ps ``), `defaultnettypedirective` (`` `default_nettype none ``), `ifdefdirective` (`` `ifdef ``, or `` `ifndef ``
- *   where `negated`, of a macro's name or a `condition` of macros' names, IEEE 1800-2023's, with its `items`, its
- *   `elsif` branches, and its `else`'s items, `alternative`, where `has_else`), `disabledtext` (a branch's text the preprocessor skipped, as written) and `otherdirective` (any
- *   other, as written: `` `resetall ``).
+ *   / 1ps ``), `defaultnettypedirective` (`` `default_nettype none ``), the conditionals `ifdefdirective` (`` `ifdef ``,
+ *   or `` `ifndef `` where `negated`, of a macro's name or a `condition` of macros' names, IEEE 1800-2023's),
+ *   `elsifdirective` (`` `elsif ``, IEEE 1364-2001's) and `elsedirective` (`` `else ``), each with its `items` and its
+ *   `group`, and the branch after it, its `alternative` (an `` `elsif `` or an `` `else ``), as C Preprocessor's
+ *   conditionals nest them, `disabledtext` (a branch's text the preprocessor skipped, as written) and `otherdirective`
+ *   (any other, as written: `` `resetall ``).
  * - `comment` (5.4): `// text`, or with `block` `/* text *\/`, kept where mbse-programs keeps it, among constraints and
  *   directives.
  *
- * Its helper: `elsifdirective` (`ElsifDirective`, an `` `elsif `` branch). An `` `else ``'s items are the
- * `IfdefDirective`'s own, as mbse-programs holds them (`alternative`, beside `items`, and `has_else`), a kind holding
- * two containers of terms. A name is `Expressions`' `Identifier`, one schema in each dialect that holds it.
+ * It has no helpers. A name is `Expressions`' `Identifier`, one schema in each dialect that holds it.
  *
  * The directives and `comment` are a constraint block's items too (Q6: "directives are the preprocessor dialect's terms,
  * comments helpers"): its install adds them to `Constraints`' `Term`, created where that install has not run, and a
- * directive's branches hold `Constraints`' terms, the one place a value holds them (elsewhere mbse-programs relates its
- * items and statements). A conditional directive's condition holds `Expressions`' terms, macros' names as
- * `nameexpression`s, which name macros, defined or not, never values: they are bound within it (`Kind.scopes`). Nothing
- * else binds.
+ * conditional's `items` hold `Constraints`' terms, where it stands among a constraint block's items. Where it stands
+ * among items or statements, the lines it governs are mbse-programs' grammar, not this dialect's, and a property of the
+ * directive holds them, as C Preprocessor's conditionals hold theirs (mbse-programs, [the
+ * port](mbse:mbse-programs/docs/proposals/port/README.md#stage-5-systemverilog)): each conditional's (`ifdefdirective`,
+ * `elsifdirective`, `elsedirective`) is its `group`, of the open union `Expressions.SystemVerilog.Preprocessor.Group`, a
+ * union with no branch of its own, which mbse-programs extends with the items or statements a group holds. This dialect
+ * reads none of its branches: a group is no term of it, its printer writes none of it
+ * (`SystemVerilog.Expressions.Text.Printer.group`, which a printer of the items and statements overrides), and the
+ * framework's readers do not enter it, as it declares the union a boundary (`Terms.boundaries`). A conditional
+ * directive's condition holds `Expressions`' terms, macros' names as `nameexpression`s, which name macros, defined or
+ * not, never values: they are bound within it (`Kind.scopes`). Nothing else binds.
  *
  * The editions it covers are data, which `define` writes: Verilog's and SystemVerilog's, as `Expressions`' are, each
- * with its own kinds it has, every one of them in every edition, as mbse-programs has them, and its grammar clauses
- * (`GRAMMAR_CLAUSES`), each allowed or forbidden by each edition: `` `elsif ``, an `` `ifdef ``'s branches (IEEE
- * 1364-2001). A system include's and a condition's features stay unrecorded, as they were *(agent)*. `DIALECT` reads
- * its kinds and the five other dialects' terms. Simplification leaves each of its kinds by name. Its terms are written
+ * with its own kinds it has, by membership (`ONLY`), every kind in every edition but `elsifdirective`, IEEE
+ * 1364-2001's and after (mbse-programs' `verilog(2001)`), and its grammar clauses (`GRAMMAR_CLAUSES`): none. A system
+ * include's and a condition's features stay unrecorded, as they were *(agent)*. `DIALECT` reads its kinds and the five
+ * other dialects' terms. Simplification leaves each of its kinds by name. Its terms are written
  * through the builders (mbse-basis [PRI-019: fluent builder syntax](mbse:mbse-basis/docs/PRINCIPLES.md#PRI-019)): `(t)
  * => t.undefdirective((d) => d.name((i) => i.spelling("WIDTH")))`. */
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -63,38 +70,51 @@ export const UNDEFDIRECTIVE = "undefdirective";
 export const TIMESCALEDIRECTIVE = "timescaledirective";
 export const DEFAULTNETTYPEDIRECTIVE = "defaultnettypedirective";
 export const IFDEFDIRECTIVE = "ifdefdirective";
+export const ELSIFDIRECTIVE = "elsifdirective";
+export const ELSEDIRECTIVE = "elsedirective";
 export const DISABLEDTEXT = "disabledtext";
 export const OTHERDIRECTIVE = "otherdirective";
 export const COMMENT = "comment";
 
 /** The directives, in its `Term`'s order: with `comment`, what its install adds to `Constraints`' `Term`. */
 export const DIRECTIVES: readonly string[] = [INCLUDEDIRECTIVE, DEFINEDIRECTIVE, UNDEFDIRECTIVE, TIMESCALEDIRECTIVE,
-  DEFAULTNETTYPEDIRECTIVE, IFDEFDIRECTIVE, DISABLEDTEXT, OTHERDIRECTIVE];
+  DEFAULTNETTYPEDIRECTIVE, IFDEFDIRECTIVE, ELSIFDIRECTIVE, ELSEDIRECTIVE, DISABLEDTEXT, OTHERDIRECTIVE];
 
 /** Its own kinds, in its `Term`'s order, before invalid syntax. */
 export const TAGS: readonly string[] = [MACROUSAGE, ...DIRECTIVES, COMMENT];
 
 /** Its own helpers, the value object schemas its kinds hold that are no kind, by name under its path, as the
- * completeness data (`grammars/systemverilog-slang.json`) names them. */
-export const HELPERS: readonly string[] = ["ElsifDirective"];
+ * completeness data (`grammars/systemverilog-slang.json`) names them: none. */
+export const HELPERS: readonly string[] = [];
 
-/** Its grammar clauses, each with the editions that allow it, every other forbidding it. */
-export const GRAMMAR_CLAUSES: readonly FS.GrammarClause[] = [
-  FS.present("ifdefdirective.branches", IFDEFDIRECTIVE, "branches", Family.SYMBOLS.slice(1)), // `elsif`
-];
+/** The kinds that are not in every edition, each with the editions that have it, as mbse-programs has them
+ * (`verilog(2001)`): membership, no minimum edition. */
+export const ONLY: ReadonlyMap<string, readonly string[]> = new Map([[ELSIFDIRECTIVE, Family.SYMBOLS.slice(1)]]);
+
+/** Its grammar clauses, each with the editions that allow it, every other forbidding it: none. */
+export const GRAMMAR_CLAUSES: readonly FS.GrammarClause[] = [];
 
 /** What `` `default_nettype `` may name (22.8), as mbse-programs' `DefaultNettype` lists them. */
 export const NET_TYPES: readonly string[] = ["wire", "tri", "tri0", "tri1", "triand", "trior", "trireg", "wand", "wor",
   "uwire", "none"];
 
+const ALTERNATIVES: ReadonlySet<string> = new Set([ELSIFDIRECTIVE, ELSEDIRECTIVE]);
+const LABELS: ReadonlyMap<string, string> = new Map([[IFDEFDIRECTIVE, "IfdefDirective"],
+  [ELSIFDIRECTIVE, "ElsifDirective"]]);
+
+F.boundaries("Expressions.SystemVerilog.Preprocessor.Group");
+// where its grammar hands off to mbse-programs' items and statements: the framework's readers do not enter it
+
 /** SystemVerilog Preprocessor's union of its kinds, added to the framework's terms as the branch
- * `systemverilog_preprocessor`, its own kinds, the helpers they hold, and its dialect's schema, whose singleton is
+ * `systemverilog_preprocessor`, its own kinds, and its dialect's schema, whose singleton is
  * `Expressions.SystemVerilog.Preprocessor`: run after `Framework.install`, in a transaction of its own, before or after
  * the other SystemVerilog dialects' installs; run again, it writes nothing. `macrousage` is added to `Expressions`'
  * `Term`, and to the `Term`s that list its branches; the directives and `comment` to `Constraints`' `Term`, whose items
- * hold them, and which a directive's branches hold; each created where its install has not run, as `Expressions`'
- * `Identifier`, a macro's name, is. Its holder, `Expressions.SystemVerilog.Preprocessor.Expression`, refines
- * `Expressions.Framework.Expression`, its `root` narrowed to its `Term`. */
+ * hold them, and which a conditional's items hold; each created where its install has not run, as `Expressions`'
+ * `Identifier`, a macro's name, is. A conditional's `group` is of the open union
+ * `Expressions.SystemVerilog.Preprocessor.Group`, which mbse-programs extends. Its holder,
+ * `Expressions.SystemVerilog.Preprocessor.Expression`, refines `Expressions.Framework.Expression`, its `root` narrowed
+ * to its `Term`. */
 export function install(txn: any): any {
   const S = txn.Schemas;
   const Framework = txn.Expressions.Framework;
@@ -107,6 +127,8 @@ export function install(txn: any): any {
     (t: any) => t.name("timescaledirective").schema([_.TimescaleDirective]),
     (t: any) => t.name("defaultnettypedirective").schema([_.DefaultNettypeDirective]),
     (t: any) => t.name("ifdefdirective").schema([_.IfdefDirective]),
+    (t: any) => t.name("elsifdirective").schema([_.ElsifDirective]),
+    (t: any) => t.name("elsedirective").schema([_.ElseDirective]),
     (t: any) => t.name("disabledtext").schema([_.DisabledText]),
     (t: any) => t.name("otherdirective").schema([_.OtherDirective]),
     (t: any) => t.name("comment").schema([_.Comment]),
@@ -116,7 +138,9 @@ export function install(txn: any): any {
                 Expression: S.OfObject, MacroUsage: S.OfObject, IncludeDirective: S.OfObject,
                 DefineDirective: S.OfObject, UndefDirective: S.OfObject, TimescaleDirective: S.OfObject,
                 DefaultNettypeDirective: S.OfObject, IfdefDirective: S.OfObject, ElsifDirective: S.OfObject,
-                DisabledText: S.OfObject, OtherDirective: S.OfObject, Comment: S.OfObject,
+                ElseDirective: S.OfObject, DisabledText: S.OfObject, OtherDirective: S.OfObject, Comment: S.OfObject,
+                // the lines a conditional governs: mbse-programs' grammar, which extends it by schema extension
+                Group: S.OfUnion,
                 // `Expressions`' union and helper, and the `Term`s that list its branches, by name
                 ExpressionsTerm: S.OfUnion, TypesTerm: S.OfUnion, PatternsTerm: S.OfUnion,
                 AssertionsTerm: S.OfUnion, ConstraintsTerm: S.OfUnion, Identifier: S.OfObject})
@@ -138,6 +162,9 @@ export function install(txn: any): any {
               (t: any) => t.name("missing").schema([Framework.Missing]),
           ]),
           (_: any) => _.Identifier.name("Expressions.SystemVerilog.Expressions.Identifier"),
+          // the lines a conditional governs among items or statements, an open union with no branch of its own:
+          // mbse-programs' SystemVerilog grammar adds its groups to it by schema extension
+          (_: any) => _.Group.name("Expressions.SystemVerilog.Preprocessor.Group"),
           // a macro usage (22.5.1), as an expression subterm: in `Expressions`' `Term`, and in those that list its
           // branches
           (_: any) => _.MacroUsage.name("Expressions.SystemVerilog.Preprocessor.MacroUsage").properties({
@@ -165,13 +192,17 @@ export function install(txn: any): any {
               unit: S.OfStr, precision: S.OfStr}),
           (_: any) => _.DefaultNettypeDirective.name("Expressions.SystemVerilog.Preprocessor.DefaultNettypeDirective").properties({
               net_type: S.OfStr}),
-          // conditional compilation (22.6), its branches holding a constraint block's items
+          // conditional compilation (22.6): a conditional's `items`, among a constraint block's items, Constraints'
+          // terms, and its `group`, among items or statements, mbse-programs' grammar; the branch after it its
+          // `alternative`
           (_: any) => _.IfdefDirective.name("Expressions.SystemVerilog.Preprocessor.IfdefDirective").properties({
               negated: S.OfBool, name: _.Identifier, condition: _.ExpressionsTerm,
-              items: many(_.ConstraintsTerm), branches: many(_.ElsifDirective),
-              alternative: many(_.ConstraintsTerm), has_else: S.OfBool}),  // alternative: an `else's items
+              items: many(_.ConstraintsTerm), group: _.Group, alternative: _.Term}),
           (_: any) => _.ElsifDirective.name("Expressions.SystemVerilog.Preprocessor.ElsifDirective").properties({
-              name: _.Identifier, condition: _.ExpressionsTerm, items: many(_.ConstraintsTerm)}),
+              name: _.Identifier, condition: _.ExpressionsTerm, items: many(_.ConstraintsTerm),
+              group: _.Group, alternative: _.Term}),
+          (_: any) => _.ElseDirective.name("Expressions.SystemVerilog.Preprocessor.ElseDirective").properties({
+              items: many(_.ConstraintsTerm), group: _.Group}),
           (_: any) => _.DisabledText.name("Expressions.SystemVerilog.Preprocessor.DisabledText").properties({
               text: S.OfStr}),
           (_: any) => _.OtherDirective.name("Expressions.SystemVerilog.Preprocessor.OtherDirective").properties({
@@ -190,16 +221,16 @@ export function install(txn: any): any {
 
 /** SystemVerilog Preprocessor's dialect as data: the singleton `Expressions.SystemVerilog.Preprocessor` owning the
  * editions it covers, by designation (`standards`), Verilog's IEEE Std 1364-1995, 2001 and 2005 and SystemVerilog's IEEE
- * Std 1800-2005 to 2023, each with its formal reference's parts, its common name and its own kinds it has, and its
- * grammar clauses by name (`grammar_clauses`), each allowed or forbidden by each edition (`GRAMMAR_CLAUSES`). Run after
- * `install`, in a transaction of its own; run again, it writes nothing. Its frame binds the dialect (`dialect`), each
- * edition by its common name spelled as an identifier (`SystemVerilog_2023`) and each grammar clause by its index
- * (`grammar_clause_0`). */
+ * Std 1800-2005 to 2023, each with its formal reference's parts, its common name and its own kinds it has (`ONLY`),
+ * and its grammar clauses by name (`grammar_clauses`), each allowed or forbidden by each edition (`GRAMMAR_CLAUSES`).
+ * Run after `install`, in a transaction of its own; run again, it writes nothing. Its frame binds the dialect
+ * (`dialect`), each edition by its common name spelled as an identifier (`SystemVerilog_2023`) and each grammar clause
+ * by its index (`grammar_clause_0`). */
 export function define(txn: any): any {
   const [OWN, Standard] = [txn.Expressions.SystemVerilog.Preprocessor, txn.Expressions.Framework.Standard];
   const every = new Map((OWN.Term.as_schema().branches as readonly any[]).filter((branch) => TAGS.includes(branch.name))
     .map((branch) => [branch.name, branch.schema] as [string, any]));
-  const kinds = X.editions(every, new Map(), Family.SYMBOLS);
+  const kinds = X.editions(every, ONLY, Family.SYMBOLS);
   const [clauses, specs] = FS.grammarClausesSpec(txn, "dialect", GRAMMAR_CLAUSES, new Map(
     (OWN.Term.as_schema().branches as { name: string; schema: unknown }[]).map((b) => [b.name, b.schema])),
   [Family.SYMBOLS.slice(0, 3), Family.SYMBOLS.slice(3)]);
@@ -240,14 +271,15 @@ export function define(txn: any): any {
       ])]))]);
 }
 
+/** A helper property's nodes: one, or each of many. */
 function nodes(value: unknown): readonly F.Node[] {
-  return value === undefined ? [] : Array.isArray(value) ? value : [value as F.Node];
+  return Array.isArray(value) ? value : [value as F.Node];
 }
 
 /** A conditional directive has a name or a condition, and a condition is parenthesized and holds only macros' names,
  * `!`, `&&`, `||`, `->` and `<->`, as mbse-programs checks it. */
 function conditionProblems(node: F.Node): string[] {
-  const kind = node.kind === IFDEFDIRECTIVE ? "IfdefDirective" : "ElsifDirective";
+  const kind = LABELS.get(node.kind)!;
   const condition = node.subterms.get("condition") ?? null;
   if (node.helpers.has("name") === (condition !== null)) return [`an ${kind} has a name or a condition`];
   if (condition === null) return [];
@@ -270,8 +302,8 @@ function conditionProblems(node: F.Node): string[] {
 }
 
 /** A node's checks, and its helpers' in turn: a choice among a few (a default net type), a conditional directive's
- * name or condition, mbse-programs' checks, and the family's helpers' (an identifier's spelling), which
- * `Expressions.problems` reads. */
+ * name or condition and its branch after it, mbse-programs' checks, and the family's helpers' (an identifier's
+ * spelling), which `Expressions.problems` reads. */
 export function problems(node: F.Node): string[] {
   const found: string[] = [];
   if (node.kind === DEFAULTNETTYPEDIRECTIVE) {
@@ -280,7 +312,13 @@ export function problems(node: F.Node): string[] {
       found.push(`DefaultNettypeDirective.net_type cannot be ${repr(netType)}`);
     }
   }
-  if (node.kind === IFDEFDIRECTIVE || node.kind === "elsifdirective") found.push(...conditionProblems(node));
+  if (LABELS.has(node.kind)) {
+    found.push(...conditionProblems(node));
+    const alternative = node.subterms.get("alternative") ?? null;
+    if (alternative !== null && !ALTERNATIVES.has(F.kindOf(alternative)[0])) {
+      found.push(`an ${LABELS.get(node.kind)}'s alternative is an elsifdirective or an elsedirective`);
+    }
+  }
   if (node.kind === "identifier") found.push(...X.problems(node));
   for (const value of node.helpers.values()) for (const inner of nodes(value)) found.push(...problems(inner));
   return found;
@@ -309,16 +347,13 @@ function macros(condition: any): ReadonlySet<string> {
   return names;
 }
 
-/** What each of a conditional directive's arguments has bound: each condition, its macros' names; its branches' items,
- * and its `else`'s, nothing. */
-function ifdefScopes(record: any): ReadonlySet<string>[] {
-  const node = F.node(IFDEFDIRECTIVE, record);
-  const none = (count: number): ReadonlySet<string>[] => Array.from({ length: count }, () => new Set<string>());
-  const found = [macros(node.subterms.get("condition") ?? null), ...none(node.many.length)];
-  for (const branch of nodes(node.helpers.get("branches"))) {
-    found.push(macros(branch.subterms.get("condition") ?? null), ...none(branch.many.length));
-  }
-  return found;
+/** What each of a conditional directive's arguments has bound: its condition, its macros' names; its branch after it
+ * and its items, nothing. */
+function conditionScopes(tag: string): (record: any) => ReadonlySet<string>[] {
+  return (record) => {
+    const node = F.node(tag, record);
+    return [macros(node.subterms.get("condition") ?? null), new Set(), ...node.many.map(() => new Set<string>())];
+  };
 }
 
 /** How the framework reads its own kinds. */
@@ -332,7 +367,11 @@ function kinds(): Record<string, F.Kind> {
     [UNDEFDIRECTIVE]: application(UNDEFDIRECTIVE, { required: ["name"] }),
     [TIMESCALEDIRECTIVE]: application(TIMESCALEDIRECTIVE, { required: ["unit", "precision"] }),
     [DEFAULTNETTYPEDIRECTIVE]: application(DEFAULTNETTYPEDIRECTIVE, { required: ["net_type"] }),
-    [IFDEFDIRECTIVE]: application(IFDEFDIRECTIVE, { optional: ["condition", "branches.condition"], scopes: ifdefScopes }),
+    [IFDEFDIRECTIVE]: application(IFDEFDIRECTIVE, { optional: ["condition", "alternative"],
+      scopes: conditionScopes(IFDEFDIRECTIVE) }),
+    [ELSIFDIRECTIVE]: application(ELSIFDIRECTIVE, { optional: ["condition", "alternative"],
+      scopes: conditionScopes(ELSIFDIRECTIVE) }),
+    [ELSEDIRECTIVE]: application(ELSEDIRECTIVE),
     [DISABLEDTEXT]: application(DISABLEDTEXT, { required: ["text"] }),
     [OTHERDIRECTIVE]: application(OTHERDIRECTIVE, { required: ["text"] }),
     [COMMENT]: application(COMMENT),

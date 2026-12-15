@@ -49,13 +49,15 @@ systemverilog_preprocessor:
         name:
           spelling: MAX
         arguments: '1, 2'
-    branches:
-    - name:
-        spelling: C
-      items:
-      - otherdirective:
-          text: '`resetall'
     alternative:
-    - disabledtext:
-        text: 'skipped;'
-    has_else: true
+      elsifdirective:
+        name:
+          spelling: C
+        items:
+        - otherdirective:
+            text: '`resetall'
+        alternative:
+          elsedirective:
+            items:
+            - disabledtext:
+                text: 'skipped;'
