@@ -369,7 +369,7 @@ class Printer:
         return (reference + ("..." if attributes.get("pack") else "") + self.name(node, "name")
                 + self.initializer(node.helpers["initializer"]))
 
-    def requires(self, node: F.Node) -> str:
+    def requires_expression(self, node: F.Node) -> str:
         written = "requires "
         parameters = _nodes(node.helpers.get("parameters"))
         if parameters:
@@ -715,7 +715,7 @@ class Printer:
         "parenthesizedexpression": lambda self, node: f"({self.expression(node.subterms['expression'], COMMA)})",
         "lambdaexpression": lambda_, "lambdadeclarator": lambda_declarator,
         "defaultcapture": capture, "simplecapture": capture, "thiscapture": capture, "initcapture": capture,
-        "foldexpression": fold, "requiresexpression": requires,
+        "foldexpression": fold, "requiresexpression": requires_expression,
         "simplerequirement": requirement, "typerequirement": requirement, "compoundrequirement": requirement,
         "nestedrequirement": requirement,
         "genericselection": generic, "subscriptexpression": subscript, "callexpression": call,
