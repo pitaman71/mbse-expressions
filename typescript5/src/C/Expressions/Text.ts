@@ -407,7 +407,7 @@ export class Printer {
       + this.initializer(one(node.helpers.get("initializer")) as F.Node);
   }
 
-  requires(node: F.Node): string {
+  requires_expression(node: F.Node): string {
     let written = "requires ";
     const parameters = nodes(node.helpers.get("parameters"));
     if (parameters.length > 0) written += "(" + parameters.map((p) => this.text(p)).join(", ") + ") ";
@@ -773,7 +773,7 @@ const TEXTS: Readonly<Record<string, Text>> = {
   lambdaexpression: (p, n) => p.lambda(n), lambdadeclarator: (p, n) => p.lambdaDeclarator(n),
   defaultcapture: (p, n) => p.capture(n), simplecapture: (p, n) => p.capture(n), thiscapture: (p, n) => p.capture(n),
   initcapture: (p, n) => p.capture(n),
-  foldexpression: (p, n) => p.fold(n), requiresexpression: (p, n) => p.requires(n),
+  foldexpression: (p, n) => p.fold(n), requiresexpression: (p, n) => p.requires_expression(n),
   simplerequirement: (p, n) => p.requirement(n), typerequirement: (p, n) => p.requirement(n),
   compoundrequirement: (p, n) => p.requirement(n), nestedrequirement: (p, n) => p.requirement(n),
   genericselection: (p, n) => p.generic(n), subscriptexpression: (p, n) => p.subscript(n), callexpression: (p,
