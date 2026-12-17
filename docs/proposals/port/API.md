@@ -3109,6 +3109,8 @@ yes" (the two API fixes).
      `after` and the nearest after it flagged `before`: a grammar clause, where they agree, else allowed; a kind, where
      either has it, else not *(agent)*. One of no standard the dialect covers, or whose designation holds no revision,
      is allowed every grammar clause and has no kind.
+     Superseded in part by item 460: a stored edition has a kind by its own entry, else by its neighbours' flagged
+     entries, as one the dialect does not cover.
 446. **The grammar clause's further forms** (option (a)): `GrammarClause`'s properties `quantifier` (`every` or `none`;
      unset, `any`) and `at_least` (an int; unset, 1), and `Expressions.Framework.Requires(clause, required)`, a set,
      its adjacency `requires`. A container holds it where at least `at_least` of its elements hold what it says
@@ -3182,6 +3184,7 @@ relation with properties (its CAP-117).
      entries and their flags reach no follow and no cache layer, mbse-schemas' limit, a separate question for the
      user, not worked around here. The version: 0.18.0, the standards' data changed and `editions_spec`'s signature
      (PRI-031); brought up to date with 0.17.0 (#86), mbse-schemas 0.47.0 pinned.
+     Superseded in part by item 460: a stored edition is guessed too.
 
 ## Settled in the SystemVerilog Preprocessor's group, for the user's review
 
@@ -3224,6 +3227,26 @@ do, through `alternative`: "follow C all the way".
      tables follow. The completeness data maps slang's `ElsIfDirective` and `ElseDirective` to the kinds: 230 of
      slang's 533 syntax kinds mapped, 303 not, where stage 6 had 229 and 304. Tutorial 8.17 rerun in both languages.
 459. **The version**: 0.19.0, a breaking change (PRI-031): the Preprocessor's schemas and wire format changed.
+
+## Settled in a stored edition's membership guessed, for the user's review
+
+`edition_has` (`editionHas`) read only a stored edition's own `HasStandard` entries (items 445 and 454), so an edition
+written by hand with no kinds listed, a C2y, was told it lacked every kind. mbse-basis' [grammar clauses by
+version](https://github.com/pitaman71/mbse-basis/blob/main/proposals/GRAMMAR-CLAUSES.md), "Decided in stage 3", 1 (a):
+"`allows` and a kind's membership answer for an edition given by its designation and revision, stored or not, from its
+neighbours' flagged entries"; and, "Reading": `allows` reads "an edition's `Allows` and `Forbids`, else its flagged
+neighbours', else allowed".
+
+460. **A kind's membership, stored or not**: `edition_has(dialect, designation, revision, kind)` reads kind by kind, as
+     `allows` reads a grammar clause: the edition's own `HasStandard` entry of the kind, where the dialect covers it by
+     that designation and it has one; else its neighbours' flagged entries of the kind, the nearest before it flagged
+     `after` or the nearest after it flagged `before`, a stored edition placed by its own number and revision, as
+     `allows` places it, one the dialect does not cover by its designation, as before *(agent)*; else not. A stored
+     edition between a standard's oldest and newest, which alone carry flags, keeps exactly its own entries.
+     `edition_allows` already read so, a stored edition through `allows`, and is unchanged. Tests: FRM-14, in both
+     languages, writes C2y, C99 and an edition between two by hand into C, listing no kinds: C2y has the kinds C23
+     flags `after`, C99 those C11 flags `before`, the one between none, and C17 exactly its own. The corpus is
+     unchanged. The version: 0.19.1, a fix (PRI-031).
 
 ## What stage 2b needed (done)
 
