@@ -86,7 +86,8 @@ type Text = (p: Printer, n: F.Node) => string;
 type Inline = (p: Printer, n: F.Node, written: string) => string;
 
 /** Writes a term of the SystemVerilog family as its source, from its `Node`: its kind as mbse-programs writes it, by the
- * `Text` module of the dialect that defines it. */
+ * `Text` module of the dialect that defines it; what it holds of mbse-programs' grammar by `group`, which a printer of
+ * that grammar overrides. */
 export class Printer {
   constructor(readonly texts: ReadonlyMap<string, Text>, private readonly precedences: ReadonlyMap<string, any>,
     private readonly inlines: ReadonlyMap<string, Inline>) {}
@@ -114,6 +115,13 @@ export class Printer {
   operand(value: any, level: number): string {
     const [node, written] = [this.node(value), this.text(value)];
     return this.precedence(node, written) < level ? `(${written})` : written;
+  }
+
+  /** The lines a conditional directive's branch governs among items or statements, its `group`, mbse-programs' grammar,
+   * written on the lines after its items: none, `""`, so that the branch is written with its items alone. A printer of
+   * that grammar overrides it to write them, each line as it is to stand. */
+  group(_node: F.Node): string {
+    return "";
   }
 
   /** An identifier's spelling. */

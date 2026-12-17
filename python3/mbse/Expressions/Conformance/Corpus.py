@@ -553,8 +553,8 @@ def cases(store):
         lambda i: i.uniqueconstraint(lambda q: q.set([that, sv.span(1, 2)])),
     ])))
 
-    # --- systemverilog_preprocessor: every kind of SystemVerilog's Preprocessor and its helper, in a conditional
-    # directive, its items, an `elsif` and an `else` --- the text: `ifdef (A && !B), its items each on its line,
+    # --- systemverilog_preprocessor: every kind of SystemVerilog's Preprocessor, in a conditional directive, its
+    # items, an `elsif` and an `else` --- the text: `ifdef (A && !B), its items each on its line,
     # `elsif C, `resetall, `else, skipped;, `endif
     preprocessor = SVPreprocessor.Expressions.DIALECT.spec(lambda u: u.ifdefdirective(lambda d: d
         .condition(lambda c: c.parenthesizedexpression(lambda p: p.expression(sv.binary("&&", sv.identifier("A"), sv.unary("!", sv.identifier("B"))))))
@@ -570,8 +570,9 @@ def cases(store):
             lambda i: i.comment(lambda r: r.text(" block ").block(True)),
             lambda i: i.macrousage(lambda r: r.name(identifier("MAX")).arguments("1, 2")),
         ])
-        .branches([lambda b: b.name(identifier("C")).items([lambda i: i.otherdirective(lambda r: r.text("`resetall"))])])
-        .alternative([lambda i: i.disabledtext(lambda r: r.text("skipped;"))]).has_else(True)))
+        .alternative(lambda a: a.elsifdirective(lambda b: b.name(identifier("C")).items([
+            lambda i: i.otherdirective(lambda r: r.text("`resetall"))]).alternative(lambda e: e.elsedirective(
+                lambda r: r.items([lambda i: i.disabledtext(lambda t: t.text("skipped;"))])))))))
 
     # --- python_types: every kind of Python's Types, nested where a type expression stands, and a type expression of
     # Python3's kinds --- the text: T: list[int] | None = **P = *Ts = *tuple[int, ...]

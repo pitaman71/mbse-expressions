@@ -100,8 +100,8 @@
           }
         }
       ],
-      "branches": [
-        {
+      "alternative": {
+        "elsifdirective": {
           "name": {
             "spelling": "C"
           },
@@ -111,17 +111,20 @@
                 "text": "`resetall"
               }
             }
-          ]
-        }
-      ],
-      "alternative": [
-        {
-          "disabledtext": {
-            "text": "skipped;"
+          ],
+          "alternative": {
+            "elsedirective": {
+              "items": [
+                {
+                  "disabledtext": {
+                    "text": "skipped;"
+                  }
+                }
+              ]
+            }
           }
         }
-      ],
-      "has_else": true
+      }
     }
   }
 }

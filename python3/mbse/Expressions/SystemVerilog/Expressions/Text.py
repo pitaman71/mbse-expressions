@@ -83,7 +83,8 @@ def _nodes(value: Any) -> tuple[F.Node, ...]:
 
 class Printer:
     """Writes a term of the SystemVerilog family as its source, from its `Node`: its kind as mbse-programs writes it,
-    by the `Text` module of the dialect that defines it."""
+    by the `Text` module of the dialect that defines it; what it holds of mbse-programs' grammar by `group`, which a
+    printer of that grammar overrides."""
 
     def __init__(self, texts: Mapping[str, Callable[[Printer, F.Node], str]],
                  precedence: Mapping[str, Any], inline: Mapping[str, Callable[[Printer, F.Node, str], str]]):
@@ -110,6 +111,12 @@ class Printer:
         """A term where one of at least `level` precedence is needed, parenthesized if it binds less."""
         node, written = self.node(value), self.text(value)
         return f"({written})" if self.precedence(node, written) < level else written
+
+    def group(self, node: F.Node) -> str:
+        """The lines a conditional directive's branch governs among items or statements, its `group`, mbse-programs'
+        grammar, written on the lines after its items: none, `""`, so that the branch is written with its items alone.
+        A printer of that grammar overrides it to write them, each line as it is to stand."""
+        return ""
 
     def spelling(self, node: Any) -> str:
         """An identifier's spelling."""

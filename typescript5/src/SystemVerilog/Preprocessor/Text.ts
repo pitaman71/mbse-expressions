@@ -6,8 +6,10 @@
  *
  * A macro usage is written `` `name `` or `` `name(arguments) ``; a directive at the start of its line, as mbse-programs'
  * layout has it: a conditional directive one line for each of its `` `ifdef ``, `` `elsif ``, `` `else `` and
- * `` `endif ``, each branch's items on the lines between, as written, an expression held as a constraint ended by `;`;
- * disabled text and any other directive as written. A comment is `//text` or `/*text*\/`. Among the constraints of
+ * `` `endif ``, each branch's items on the lines between, as written, an expression held as a constraint ended by `;`,
+ * then its group (`Printer.group`, nothing, which a printer of the items and statements overrides), and the branches
+ * after it (`alternative`), as C Preprocessor's conditionals are written; disabled text and any other directive as
+ * written. A comment is `//text` or `/*text*\/`. Among the constraints of
  * `randomize() with`, which are written on one line, a line comment, or a directive, ends its line (`INLINE`). */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -28,10 +30,12 @@ const { ValueError } = Errors;
 const HELD: readonly string[] = [...E.TAGS, "distexpression"];
 
 /** A conditional directive's macro's name, or its condition. */
-function condition(p: Printer, node: F.Node, kind: string): string {
+function condition(p: Printer, node: F.Node): string {
   if (node.helpers.has("name")) return p.spelling(node.helpers.get("name"));
   const written = node.subterms.get("condition") ?? null;
-  if (written === null) throw new ValueError(`SystemVerilog Preprocessor ${kind} has no name or condition to print`);
+  if (written === null) {
+    throw new ValueError(`SystemVerilog Preprocessor ${node.kind} has no name or condition to print`);
+  }
   return p.text(written);
 }
 
@@ -48,16 +52,22 @@ function branch(p: Printer, items: readonly any[]): string[] {
 /** A helper container's nodes: none where it is absent. */
 const nodes = (value: unknown): readonly F.Node[] => (value as readonly F.Node[] | undefined) ?? [];
 
-/** `` `ifdef name ``, or `` `ifndef ``, its items, each `` `elsif `` and its items, `` `else `` and its items where it
- * has one (`has_else`), and `` `endif ``, each on its own line. */
-function ifdef(p: Printer, n: F.Node): string {
-  const lines = [`\`${n.attributes.get("negated") ? "ifndef" : "ifdef"} ${condition(p, n, P.IFDEFDIRECTIVE)}`,
-    ...branch(p, n.lists.get("items") as readonly any[])];
-  for (const elsif of nodes(n.helpers.get("branches"))) {
-    lines.push(`\`elsif ${condition(p, elsif, "elsifdirective")}`, ...branch(p, elsif.many));
-  }
-  if (n.attributes.get("has_else")) lines.push("`else", ...branch(p, n.lists.get("alternative") as readonly any[]));
-  return [...lines, "`endif"].join("\n");
+/** A conditional directive's branch, each on its own line: `` `ifdef name ``, or `` `ifndef ``, `` `elsif name `` or
+ * `` `else ``, its items, its group (`group`), and the branches after it (`alternative`). */
+function chain(p: Printer, n: F.Node): string[] {
+  let head = "`else";
+  if (n.kind === P.IFDEFDIRECTIVE) head = `\`${n.attributes.get("negated") ? "ifndef" : "ifdef"} ${condition(p, n)}`;
+  else if (n.kind === P.ELSIFDIRECTIVE) head = `\`elsif ${condition(p, n)}`;
+  const lines = [head, ...branch(p, n.many)];
+  const group = p.group(n);
+  if (group) lines.push(group);
+  const alternative = n.subterms.get("alternative") ?? null;
+  return alternative === null ? lines : [...lines, ...chain(p, p.node(alternative))];
+}
+
+/** A conditional directive, its branches, and `` `endif ``. */
+function conditional(p: Printer, n: F.Node): string {
+  return [...chain(p, n), "`endif"].join("\n");
 }
 
 /** `` `define name body ``, or `` `define name(parameters) body `` where function-like. */
@@ -78,7 +88,9 @@ export const TEXTS: ReadonlyMap<string, (p: Printer, n: F.Node) => string> = new
   [P.UNDEFDIRECTIVE, (p, n) => `\`undef ${p.spelling(n.helpers.get("name"))}`],
   [P.TIMESCALEDIRECTIVE, (p, n) => `\`timescale ${n.attributes.get("unit")} / ${n.attributes.get("precision")}`],
   [P.DEFAULTNETTYPEDIRECTIVE, (p, n) => `\`default_nettype ${n.attributes.get("net_type")}`],
-  [P.IFDEFDIRECTIVE, ifdef],
+  [P.IFDEFDIRECTIVE, conditional],
+  [P.ELSIFDIRECTIVE, conditional],
+  [P.ELSEDIRECTIVE, conditional],
   [P.DISABLEDTEXT, (p, n) => n.attributes.get("text")],
   [P.OTHERDIRECTIVE, (p, n) => n.attributes.get("text")],
   [P.COMMENT, (p, n) => {

@@ -6,8 +6,10 @@ not as written. `ToText` writes a term of the family, as `Expressions.Text.ToTex
 
 A macro usage is written `` `name `` or `` `name(arguments) ``; a directive at the start of its line, as mbse-programs'
 layout has it: a conditional directive one line for each of its `` `ifdef ``, `` `elsif ``, `` `else `` and
-`` `endif ``, each branch's items on the lines between, as written, an expression held as a constraint ended by `;`;
-disabled text and any other directive as written. A comment is `//text` or `/*text*/`. Among the constraints of
+`` `endif ``, each branch's items on the lines between, as written, an expression held as a constraint ended by `;`,
+then its group (`Printer.group`, nothing, which a printer of the items and statements overrides), and the branches
+after it (`alternative`), as C Preprocessor's conditionals are written; disabled text and any other directive as
+written. A comment is `//text` or `/*text*/`. Among the constraints of
 `randomize() with`, which are written on one line, a line comment, or a directive, ends its line (`INLINE`)."""
 
 from __future__ import annotations
@@ -28,12 +30,12 @@ _HELD = (*E.TAGS, "distexpression")
 `Constraints`' `distexpression`, as mbse-programs writes an `ExpressionConstraint` of one."""
 
 
-def _condition(p: X.Printer, node: F.Node, kind: str) -> str:
+def _condition(p: X.Printer, node: F.Node) -> str:
     """A conditional directive's macro's name, or its condition."""
     if "name" in node.helpers:
         return p.spelling(node.helpers["name"])
     if node.subterms["condition"] is None:
-        raise ValueError(f"SystemVerilog Preprocessor {kind} has no name or condition to print")
+        raise ValueError(f"SystemVerilog Preprocessor {node.kind} has no name or condition to print")
     return p.text(node.subterms["condition"])
 
 
@@ -46,16 +48,25 @@ def _branch(p: X.Printer, items: tuple[Any, ...]) -> list[str]:
     return lines
 
 
-def _ifdef(p: X.Printer, n: F.Node) -> str:
-    """`` `ifdef name ``, or `` `ifndef ``, its items, each `` `elsif `` and its items, `` `else `` and its items where
-    it has one (`has_else`), and `` `endif ``, each on its own line."""
-    lines = [f"`{'ifndef' if n.attributes.get('negated') else 'ifdef'} {_condition(p, n, P.IFDEFDIRECTIVE)}",
-             *_branch(p, n.lists["items"])]
-    for branch in n.helpers.get("branches", ()):
-        lines += [f"`elsif {_condition(p, branch, 'elsifdirective')}", *_branch(p, branch.many)]
-    if n.attributes.get("has_else"):
-        lines += ["`else", *_branch(p, n.lists["alternative"])]
-    return "\n".join([*lines, "`endif"])
+def _chain(p: X.Printer, n: F.Node) -> list[str]:
+    """A conditional directive's branch, each on its own line: `` `ifdef name ``, or `` `ifndef ``, `` `elsif name `` or
+    `` `else ``, its items, its group (`group`), and the branches after it (`alternative`)."""
+    if n.kind == P.IFDEFDIRECTIVE:
+        head = f"`{'ifndef' if n.attributes.get('negated') else 'ifdef'} {_condition(p, n)}"
+    elif n.kind == P.ELSIFDIRECTIVE:
+        head = f"`elsif {_condition(p, n)}"
+    else:
+        head = "`else"
+    lines = [head, *_branch(p, n.many)]
+    group = p.group(n)
+    lines += [group] if group else []
+    alternative = n.subterms.get("alternative")
+    return lines if alternative is None else lines + _chain(p, p.node(alternative))
+
+
+def _conditional(p: X.Printer, n: F.Node) -> str:
+    """A conditional directive, its branches, and `` `endif ``."""
+    return "\n".join([*_chain(p, n), "`endif"])
 
 
 def _define(p: X.Printer, n: F.Node) -> str:
@@ -76,7 +87,9 @@ TEXTS: dict[str, Callable[[X.Printer, F.Node], str]] = {
     P.UNDEFDIRECTIVE: lambda p, n: f"`undef {p.spelling(n.helpers['name'])}",
     P.TIMESCALEDIRECTIVE: lambda p, n: f"`timescale {n.attributes['unit']} / {n.attributes['precision']}",
     P.DEFAULTNETTYPEDIRECTIVE: lambda p, n: f"`default_nettype {n.attributes['net_type']}",
-    P.IFDEFDIRECTIVE: _ifdef,
+    P.IFDEFDIRECTIVE: _conditional,
+    P.ELSIFDIRECTIVE: _conditional,
+    P.ELSEDIRECTIVE: _conditional,
     P.DISABLEDTEXT: lambda p, n: n.attributes["text"],
     P.OTHERDIRECTIVE: lambda p, n: n.attributes["text"],
     P.COMMENT: lambda p, n: ("/*{}*/" if n.attributes.get("block") else "//{}").format(n.attributes.get("text", "")),

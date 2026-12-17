@@ -1551,6 +1551,8 @@ mapped where mbse-programs' `_Reader.py` builds the node: 229 mapped, 304 not.
      `ElseDirective` helper is gone, and slang's `ElseDirective` is listed as not an expression again, what
      `IfdefDirective` holds as its `has_else` and `alternative`. An `else` is printed where `has_else` is set, its items
      or none.
+     Superseded by item 455: each branch a kind nesting the next in its `alternative`, as C Preprocessor's, with its
+     `group`.
 213. **A `matches` is refused before a conditional's branches are sized** *(agent, the coordinator's decision 2)*:
      SystemVerilog's evaluator sizes a conditional's condition first, so a `matches` there is refused by name ("SystemVerilog
      matchesexpression is not evaluated") rather than its consequence, which names what the pattern binds, raising
@@ -3180,6 +3182,48 @@ relation with properties (its CAP-117).
      entries and their flags reach no follow and no cache layer, mbse-schemas' limit, a separate question for the
      user, not worked around here. The version: 0.18.0, the standards' data changed and `editions_spec`'s signature
      (PRI-031); brought up to date with 0.17.0 (#86), mbse-schemas 0.47.0 pinned.
+
+## Settled in the SystemVerilog Preprocessor's group, for the user's review
+
+mbse-programs' port reported the gap
+([its Stage 5](https://github.com/pitaman71/mbse-programs/blob/main/docs/proposals/port/README.md#stage-5-systemverilog),
+"No open union for a conditional directive's lines"): no property of `IfdefDirective` or its `ElsifDirective` was
+typed by an open union that mbse-programs extends, as `Expressions.C.Preprocessor.Group` is for C and C++, so a
+conditional directive that stands among items or statements could not hold them. The user chose option (b), each
+branch of a conditional a kind holding its items and its group, and then that the branches nest as C Preprocessor's
+do, through `alternative`: "follow C all the way".
+
+455. **The conditionals, C Preprocessor's shape**: `ifdefdirective` (`negated`, `name`, `condition`, `items`, `group`,
+     `alternative`), `elsifdirective` (`name`, `condition`, `items`, `group`, `alternative`) and `elsedirective`
+     (`items`, `group`), each a kind of the Preprocessor's `Term`, after `ifdefdirective` in its order, and of
+     Constraints' `Term`, as C Preprocessor's conditionals are of C Types' and Cpp Types'. An `` `elsif `` or an
+     `` `else `` is the branch after its conditional, its `alternative`, of the Preprocessor's `Term`, checked to be an
+     `elsifdirective` or an `elsedirective` ("an IfdefDirective's alternative is an elsifdirective or an
+     elsedirective"), as C's check reads. `branches`, `has_else`, the `else`'s container `alternative` and the helper
+     `ElsifDirective` are gone (item 212); the dialect has no helpers. `items` stays a container of Constraints' terms,
+     as the user decided. A condition's macros' names are bound within it (`Kind.scopes`), an `` `elsif ``'s within its
+     own, as C's `elifdirective`'s.
+456. **The group**: each conditional's `group`, of the open union `Expressions.SystemVerilog.Preprocessor.Group`, which
+     the install creates with no branch of its own and declares a boundary (`Terms.boundaries`), as
+     `Expressions.C.Preprocessor.Group`: mbse-programs extends it with the items or statements a group holds; the
+     framework's readers neither walk nor validate within it. The family's printer writes it by
+     `SystemVerilog.Expressions.Text.Printer.group(node)`, nothing (`""`), which a printer of the items and statements
+     overrides; a conditional is written as before, each branch's group on the lines after its items, its
+     `alternative` after them, and `` `endif `` once, at the end; an `elsifdirective` or an `elsedirective` alone is
+     written with its `` `endif ``, as C's `#elif` alone is.
+457. **`` `elsif `` dated by membership**: as C Preprocessor's `elifdefdirective` is, and as mbse-programs dates
+     `ElsifDirective` (`SINCE = verilog(2001)`), `elsifdirective` is in IEEE 1364-2001 and every edition after it
+     (`ONLY`), restating the grammar clause `ifdefdirective.branches`, which the shape no longer has: what it meant,
+     `` `elsif `` allowed from IEEE 1364-2001, is kept, and the dialect has no grammar clauses *(agent: the
+     membership over a `kinds_of` grammar clause on `alternative`, which would need one on each conditional)*.
+458. **Tests and data**: SVD-01 to SVD-04 and SVD-07 to SVD-09 restated in both languages: the kinds' properties, the
+     group's union, boundary and printer hook (a printer of the items and statements overriding `group`), the check of
+     the branch after a conditional, the labels of a conditional's items (`argument 0`, `alternative: argument 0`),
+     the editions; the several-container checks of `make` (a form without sizes, sizes that do not add up), which
+     SVD-02 held, moved to SVC-05's `solve ... before`. FRM-02's and the corpus's samples and FRM-13's and FRM-14's
+     tables follow. The completeness data maps slang's `ElsIfDirective` and `ElseDirective` to the kinds: 230 of
+     slang's 533 syntax kinds mapped, 303 not, where stage 6 had 229 and 304. Tutorial 8.17 rerun in both languages.
+459. **The version**: 0.19.0, a breaking change (PRI-031): the Preprocessor's schemas and wire format changed.
 
 ## What stage 2b needed (done)
 
