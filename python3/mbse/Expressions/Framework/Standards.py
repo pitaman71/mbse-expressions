@@ -24,8 +24,9 @@ The reading interface, over a dialect's or an edition's `Readers.OfObject`, foun
   (b)): an entry of a standard's oldest edition a dialect covers is flagged `before`, and one of its newest `after`,
   extending the kind's membership to the editions before or after it that the data does not represent.
 - `edition_has(dialect, designation, revision, kind)`: whether an edition given by its designation and its revision
-  has a kind, whether the dialect covers it or not: one it does not cover is guessed from its neighbours' flagged
-  `HasStandard` entries of the kind.
+  has a kind, stored or not, as `allows` reads a grammar clause: by its own `HasStandard` entry of the kind, else its
+  neighbours' flagged entries of it, else not (mbse-basis [grammar clauses by
+  version](mbse:mbse-basis/proposals/GRAMMAR-CLAUSES.md), "Decided in stage 3", 1 (a)).
 
 What changes from one edition to the next within a kind is data too: a grammar clause, an alternative within a
 production of the dialect's grammar, a language feature (mbse-basis [grammar clauses by
@@ -343,15 +344,16 @@ def edition_allows(dialect: Readers.OfObject, designation: str, revision: tuple[
 
 
 def edition_has(dialect: Readers.OfObject, designation: str, revision: tuple[str, Any], kind: Any) -> bool:
-    """Whether an edition, given by its designation and its revision, has a kind, given its schema, whether its
-    dialect covers it or not: by its own `Expressions.Framework.HasStandard` entries, where the dialect covers it by
-    that designation; where it covers none, the data not representing it, where a neighbour has it, the nearest edition
-    of its standard (`_placed`) before it that has it, its entry flagged `after`, or the nearest after it, its entry
-    flagged `before` *(agent)*; otherwise not."""
+    """Whether an edition, given by its designation and its revision, has a kind, given its schema, stored or not, as
+    `allows` and `edition_allows` read a grammar clause: by its own `Expressions.Framework.HasStandard` entry of the
+    kind, where the dialect covers it by that designation and it has one; where it has none, by the flagged entries of
+    its neighbours, the nearest editions of its standard before and after it, by revision, that have the kind, an entry
+    before it flagged `after` or one after it flagged `before`, a stored edition placed as `allows` places it (`_order`)
+    and one the dialect does not cover by its designation (`_placed`) *(agent)*; otherwise not."""
     stored = standards(dialect).get(designation)
-    if stored is not None:
-        return any(held is kind for held in kinds(stored))
-    order = _placed(dialect, designation, revision)
+    if stored is not None and any(held is kind for held in kinds(stored)):
+        return True
+    order = _placed(dialect, designation, revision) if stored is None else _order(stored)
     return order is not None and bool(_guesses(
         [(_order(standard), True, entry.values) for standard in standards(dialect).values()
          for entry in Objects.entries(standard, "kinds") if entry.targets["kind"] is kind], order))
