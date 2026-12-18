@@ -39,7 +39,7 @@
  * is not evaluated").
  *
  * The versions of Python it covers are data, which `define` writes: Python 3.10 to 3.15, each with its own kinds it has
- * (every one in each). `DIALECT` reads its kinds and its family's other dialects' terms. `Text`
+ * (every one in each, each added with 3.10). `DIALECT` reads its kinds and its family's other dialects' terms. `Text`
  * writes its kinds as Python source, as the family's printer (`Python3.Text.ToText`) dispatches them to it. Its terms
  * are written through the builders (mbse-basis [PRI-019: fluent builder
  * syntax](mbse:mbse-basis/docs/PRINCIPLES.md#PRI-019)): `(u) => u.matchas((m) => m.name("x"))`.
@@ -147,8 +147,11 @@ export function install(txn: any): any {
 /**
  * Python Patterns' dialect as data: the singleton `Expressions.Python.Patterns` owning the versions of Python 3 it
  * covers, by their published names (`standards`), Python 3.10 to 3.15, each with its body, its version and its own
- * kinds it has, every one in each. Run after `install`, in a transaction of its own; run again, it writes nothing. Its
- * frame binds the dialect (`dialect`) and each version by its name spelled as an identifier (`Python_3_10`). */
+ * kinds it has, every one in each, each added with Python 3.10 (`editionsSpec`'s `added`), so that its entries there
+ * are not flagged `before` and an edition before 3.10 the data does not represent, a Python 3.9, is guessed to have none
+ * of them, while one after 3.15, flagged `after`, is guessed to have them all. Run after `install`, in a transaction of
+ * its own; run again, it writes nothing. Its frame binds the dialect (`dialect`) and each version by its name spelled as
+ * an identifier (`Python_3_10`). */
 export function define(txn: any): any {
   const [OWN, Standard] = [txn.Expressions.Python.Patterns, txn.Expressions.Framework.Standard];
   const every = (OWN.Term.as_schema().branches as { name: string; schema: unknown }[]).filter((b) => TAGS.includes(b.name));
@@ -162,8 +165,9 @@ export function define(txn: any): any {
       (_: any) => _.dialect.standards(Object.fromEntries(minors.map((minor) => [`Python 3.${minor}`,
         (e: any) => e.standard(_[`Python_3_${minor}`])]))),
       ...minors.map(version),
-      // --- the kinds each edition has, each entry flagged by what is true beyond it ---
-      ...FS.editionsSpec([symbols], new Map(symbols.map((symbol) => [symbol, every.map((b) => b.schema)]))),
+      // --- the kinds each edition has, each entry flagged by what is true beyond it, each added with 3.10 ---
+      ...FS.editionsSpec([symbols], new Map(symbols.map((symbol) => [symbol, every.map((b) => b.schema)])),
+        every.map((b) => b.schema)),
     ])]))]);
 }
 

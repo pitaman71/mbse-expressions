@@ -23,8 +23,9 @@
  *   entries from its side, through its extension adjacency `standards`. Each `HasStandard` entry has the optional
  *   flags `before` and `after`, as a grammar clause's `Allows` and `Forbids` entries have them, as the user decided
  *   (mbse-basis [grammar clauses by version](mbse:mbse-basis/proposals/GRAMMAR-CLAUSES.md), "Decided in stage 3", 1
- *   (b)): an entry of a standard's oldest edition a dialect covers is flagged `before`, and one of its newest `after`,
- *   extending the kind's membership to the editions before or after it that the data does not represent.
+ *   (b)): an entry of a standard's oldest edition a dialect covers is flagged `before`, but a kind's that edition added,
+ *   and one of its newest `after`, extending the kind's membership to the editions before or after it that the data does
+ *   not represent.
  * - `editionHas(dialect, designation, revision, kind)`: whether an edition given by its designation and its revision
  *   has a kind, stored or not, as `allows` reads a grammar clause: by its own `HasStandard` entry of the kind, else its
  *   neighbours' flagged entries of it, else not (mbse-basis [grammar clauses by
@@ -69,8 +70,8 @@
  * `requires`, and, where it records what an edition before the data removed, by `removed`: `grammarClausesSpec(txn,
  * dialect, clauses, schemas, editions)` gives the symbols and the specs that write them in its frame, beside its
  * editions, its dialect bound by the symbol `dialect`, each entry flagged by what is true beyond it; and
- * `editionsSpec(editions, kinds)` the specs writing the kinds each edition has, each entry flagged by what is true
- * beyond it.
+ * `editionsSpec(editions, kinds, added)` the specs writing the kinds each edition has, each entry flagged by what is
+ * true beyond it, a kind its oldest edition `added` not flagged `before`, as a `removed` grammar clause is not.
  */
 
 import { Schemas } from "@mbse/schemas/Framework";
@@ -455,11 +456,16 @@ function flagged(editions: readonly (readonly string[])[]): Map<string, string[]
  * schemas of the kinds each has, by its symbol: each entry flagged by what is true beyond it, as `grammarClausesSpec`
  * flags the entries of grammar clauses, an entry of each standard's oldest edition `before` and one of its newest
  * `after`, so that an edition the data does not represent is guessed to have the kinds its nearest neighbours have
- * (`editionHas`). A kind its oldest edition lacks has no entry there, so none flagged `before`. */
-export function editionsSpec(editions: readonly (readonly string[])[],
-                             kinds: ReadonlyMap<string, readonly unknown[]>): ((_: any) => any)[] {
-  const entry = (kind: unknown, flags: readonly string[]): unknown =>
-    flags.length === 0 ? kind : (t: any) => flags.map((flag) => t.kind(kind)[flag](true));
+ * (`editionHas`). A kind its oldest edition lacks has no entry there, so none flagged `before`; nor has a kind that
+ * edition added, one of the schemas `added` (Python Patterns' every kind, added with Python 3.10), as a `removed`
+ * grammar clause has none: an edition before the data is guessed, as no entry reaches it, to lack it. By default, a
+ * kind the oldest edition has is one the editions before it had too. */
+export function editionsSpec(editions: readonly (readonly string[])[], kinds: ReadonlyMap<string, readonly unknown[]>,
+                             added: readonly unknown[] = []): ((_: any) => any)[] {
+  const entry = (kind: unknown, all: readonly string[]): unknown => {
+    const flags = all.filter((flag) => !(flag === "before" && added.includes(kind)));
+    return flags.length === 0 ? kind : (t: any) => flags.map((flag) => t.kind(kind)[flag](true));
+  };
   return [...flagged(editions)].map(([edition, flags]) => (_: any) =>
     _[edition].kinds(kinds.get(edition)!.map((kind) => entry(kind, flags))));
 }
