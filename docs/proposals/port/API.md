@@ -3248,6 +3248,28 @@ neighbours', else allowed".
      flags `after`, C99 those C11 flags `before`, the one between none, and C17 exactly its own. The corpus is
      unchanged. The version: 0.19.1, a fix (PRI-031).
 
+## Settled in a dialect's kinds added at its oldest edition, for the user's review
+
+`editions_spec` (`editionsSpec`) flagged `before` every kind of a dialect's oldest edition (item 454), as though the
+dialect's data started where its language does. Python Patterns' starts at Python 3.10, where patterns were added, so
+`edition_has` guessed a Python 3.0 to 3.9 the data does not represent to have its kinds. As the user decided, mirroring
+`removed(clause)`, which already keeps a grammar clause an edition removed from being flagged `before`: a dialect tells
+`editions_spec` which kinds of its oldest edition were added there, and their entries get no `before`.
+
+461. **A kind its oldest edition added**: `editions_spec(editions, kinds, added=())` (`editionsSpec(editions, kinds,
+     added = [])`), `added` the schemas of the kinds each standard's oldest edition added, compared by identity, whose
+     entries there are not flagged `before`, as a `removed` grammar clause's are not; by default a kind the oldest
+     edition has is one the editions before it had too, as before. Python Patterns' `define` passes every one of its
+     kinds, added with 3.10: its 3.10 entries carry no flag, its 3.15 entries `after`, so that `edition_has` guesses a
+     Python 3.9 to lack them and a Python 3.16 to have them. Python Patterns has no grammar clauses, so nothing else
+     needs the marker. The other dialects keep their flags *(agent)*: each one's oldest stored edition is its family's
+     oldest of that standard (SystemVerilog's Patterns, Assertions and Constraints start at IEEE 1800-2005, the first
+     edition of their standard, IEEE 1364 being another), or holds kinds added in earlier editions as well as some
+     added there (C11's `_Generic` and `_Alignof`, C++17's fold expressions; C++ RegExp's `std::regex`, from C++11, at
+     C++17), which a per-kind decision the user has not taken would mark. Tests: FRM-14, in both languages, a Python
+     3.9 lacking and a Python 3.16 having every one of Python Patterns' kinds; PYP-06, the flags on its 3.10 and 3.15
+     entries. The corpus and the completeness data are unchanged. The version: 0.19.2, a fix (PRI-031).
+
 ## What stage 2b needed (done)
 
 - Each dialect: an `install(txn)` adding its kinds to `Expressions.Framework.Term` (a value object schema per kind,
