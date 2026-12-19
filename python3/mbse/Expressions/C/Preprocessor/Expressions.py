@@ -61,8 +61,9 @@ nothing refines `Let`.
 
 The editions it covers are data, which `define` writes: C's and C++'s (C11, C17, C23, C++17, C++20 and C++23), each
 with its own kinds it has, by membership (`ONLY`), every kind in every edition but `elifdefdirective`, C23's and
-C++23's (mbse-programs' `both(2023, 2023)`), and `hasincludeexpression`, C23's and C++17's to C++23's; and its grammar
-clauses (`GRAMMAR_CLAUSES`), each allowed or forbidden by each edition: a directive's name within `otherdirective`,
+C++23's (mbse-programs' `both(2023, 2023)`), and `hasincludeexpression`, C23's and C++17's to C++23's, added with
+C++17, C++'s oldest here, so not guessed for a C++14 (`Standards.editions_spec`'s `added`; C23 is not C's oldest, C11
+is, which lacks it); and its grammar clauses (`GRAMMAR_CLAUSES`), each allowed or forbidden by each edition: a directive's name within `otherdirective`,
 `#warning` (C23, C++23) and `#embed` (C23). `DIALECT` reads its kinds and the terms of C's and
 C++'s expressions and types, which its conditions and items hold. Simplification leaves each of its kinds in the residual, named. Its terms are written through the builders (mbse-basis [PRI-019:
 fluent builder syntax](mbse:mbse-basis/docs/PRINCIPLES.md#PRI-019)):
@@ -250,9 +251,9 @@ def install(txn: Any) -> Any:
 def define(txn: Any) -> Any:
     """C Preprocessor's dialect as data: the singleton `Expressions.C.Preprocessor` owning the editions it covers, by
     designation (`standards`), C's ISO/IEC 9899:2011, 2018 and 2024 and C++'s ISO/IEC 14882:2017, 2020 and 2024, each
-    with its formal reference's parts, its common name and its own kinds it has (`ONLY`), and its grammar clauses by
-    name (`grammar_clauses`), each allowed or forbidden by each edition (`GRAMMAR_CLAUSES`). Run after `install`, in a
-    transaction of its own; run again, it writes nothing. Its frame binds the dialect (`dialect`), each edition by its
+    with its formal reference's parts, its common name and its own kinds it has (`ONLY`), C++17's
+    `hasincludeexpression` added there, not flagged `before`, and its grammar clauses by name (`grammar_clauses`), each
+    allowed or forbidden by each edition (`GRAMMAR_CLAUSES`). Run after `install`, in a transaction of its own; run again, it writes nothing. Its frame binds the dialect (`dialect`), each edition by its
     common name spelled as an identifier (`C11`, `Cpp17`) and each grammar clause by its index (`grammar_clause_0`)."""
     OWN, Standard = txn.Expressions.C.Preprocessor, txn.Expressions.Framework.Standard
     every = {branch.name: branch.schema for branch in OWN.Term.as_schema().branches if branch.name in TAGS}
@@ -285,9 +286,10 @@ def define(txn: Any) -> Any:
                 ["C++20"]),
             lambda _: _.Cpp23.bodies(["org.iso", "ch.iec"]).number("14882").revision(lambda r: r.year(2024)).names(
                 ["C++23"]),
-            # --- the kinds each edition has, each entry flagged by what is true beyond it ---
+            # --- the kinds each edition has, each entry flagged by what is true beyond it; `__has_include` added with
+            # C++17 (and with C23, not C's oldest here) ---
             *FS.editions_spec([K.C_EDITIONS, K.CPP_EDITIONS], {
-                edition: kinds(edition) for edition in (*K.C_EDITIONS, *K.CPP_EDITIONS)}),
+                edition: kinds(edition) for edition in (*K.C_EDITIONS, *K.CPP_EDITIONS)}, [every[HASINCLUDEEXPRESSION]]),
             *specs,
         ])]))])
 

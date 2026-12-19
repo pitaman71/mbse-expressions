@@ -38,7 +38,7 @@ domain known statically, and are not simplified: Python3's rules leave each in t
 not evaluated").
 
 The versions of Python it covers are data, which `define` writes: Python 3.10 to 3.15, each with its own kinds it has
-(every one in each). `DIALECT` reads its kinds and its family's other dialects' terms. `Text` writes
+(every one in each, each added with 3.10). `DIALECT` reads its kinds and its family's other dialects' terms. `Text` writes
 its kinds as Python source, as the family's printer (`Python3.Text.ToText`) dispatches them to it. Its terms are
 written through the builders (mbse-basis [PRI-019: fluent builder syntax](mbse:mbse-basis/docs/PRINCIPLES.md#PRI-019)):
 `lambda u: u.matchas(lambda m: m.name("x"))`."""
@@ -139,8 +139,11 @@ def install(txn: Any) -> Any:
 def define(txn: Any) -> Any:
     """Python Patterns' dialect as data: the singleton `Expressions.Python.Patterns` owning the versions of Python 3 it
     covers, by their published names (`standards`), Python 3.10 to 3.15, each with its body, its version and its own
-    kinds it has, every one in each. Run after `install`, in a transaction of its own; run again, it writes nothing. Its
-    frame binds the dialect (`dialect`) and each version by its name spelled as an identifier (`Python_3_10`)."""
+    kinds it has, every one in each, each added with Python 3.10 (`editions_spec`'s `added`), so that its entries there
+    are not flagged `before` and an edition before 3.10 the data does not represent, a Python 3.9, is guessed to have
+    none of them, while one after 3.15, flagged `after`, is guessed to have them all. Run after `install`, in a
+    transaction of its own; run again, it writes nothing. Its frame binds the dialect (`dialect`) and each version by
+    its name spelled as an identifier (`Python_3_10`)."""
     OWN, Standard = txn.Expressions.Python.Patterns, txn.Expressions.Framework.Standard
     every = {branch.name: branch.schema for branch in OWN.Term.as_schema().branches if branch.name in TAGS}
     minors = range(10, 16)
@@ -157,8 +160,8 @@ def define(txn: Any) -> Any:
             lambda _: _.dialect.standards({f"Python 3.{minor}": lambda e, minor=minor: e.standard(
                 getattr(_, f"Python_3_{minor}")) for minor in minors}),
             *(version(minor) for minor in minors),
-            # --- the kinds each edition has, each entry flagged by what is true beyond it ---
-            *FS.editions_spec([symbols], dict.fromkeys(symbols, list(every.values()))),
+            # --- the kinds each edition has, each entry flagged by what is true beyond it, each added with 3.10 ---
+            *FS.editions_spec([symbols], dict.fromkeys(symbols, list(every.values())), list(every.values())),
         ])]))])
 
 

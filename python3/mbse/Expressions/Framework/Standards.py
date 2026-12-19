@@ -21,8 +21,9 @@ The reading interface, over a dialect's or an edition's `Readers.OfObject`, foun
   entries from its side, through its extension adjacency `standards`. Each `HasStandard` entry has the optional
   flags `before` and `after`, as a grammar clause's `Allows` and `Forbids` entries have them, as the user decided
   (mbse-basis [grammar clauses by version](mbse:mbse-basis/proposals/GRAMMAR-CLAUSES.md), "Decided in stage 3", 1
-  (b)): an entry of a standard's oldest edition a dialect covers is flagged `before`, and one of its newest `after`,
-  extending the kind's membership to the editions before or after it that the data does not represent.
+  (b)): an entry of a standard's oldest edition a dialect covers is flagged `before`, but a kind's that edition added,
+  and one of its newest `after`, extending the kind's membership to the editions before or after it that the data does
+  not represent.
 - `edition_has(dialect, designation, revision, kind)`: whether an edition given by its designation and its revision
   has a kind, stored or not, as `allows` reads a grammar clause: by its own `HasStandard` entry of the kind, else its
   neighbours' flagged entries of it, else not (mbse-basis [grammar clauses by
@@ -67,8 +68,8 @@ A dialect's `define` writes its grammar clauses from a table, each a `GrammarCla
 `requires`, and, where it records what an edition before the data removed, by `removed`: `grammar_clauses_spec(txn,
 dialect, clauses, schemas, editions)` gives the symbols and the specs that write them in its frame, beside its
 editions, its dialect bound by the symbol `dialect`, each entry flagged by what is true beyond it; and
-`editions_spec(editions, kinds)` the specs writing the kinds each edition has, each entry flagged by what is true
-beyond it.
+`editions_spec(editions, kinds, added)` the specs writing the kinds each edition has, each entry flagged by what is
+true beyond it, a kind its oldest edition `added` not flagged `before`, as a `removed` grammar clause is not.
 """
 
 from __future__ import annotations
@@ -436,15 +437,19 @@ def _flagged(editions: Sequence[Sequence[str]]) -> dict[str, list[str]]:
             for standard in editions for index, edition in enumerate(standard)}
 
 
-def editions_spec(editions: Sequence[Sequence[str]], kinds: Mapping[str, Sequence[Any]]) -> list[Callable[[Any], Any]]:
+def editions_spec(editions: Sequence[Sequence[str]], kinds: Mapping[str, Sequence[Any]],
+                  added: Sequence[Any] = ()) -> list[Callable[[Any], Any]]:
     """The specs a dialect's `define` writes the kinds of its editions with (`Expressions.Framework.HasStandard`),
     given its editions by their symbols in its frame, grouped by standard, each standard's oldest first (C's then
     C++'s), and the schemas of the kinds each has, by its symbol: each entry flagged by what is true beyond it, as
     `grammar_clauses_spec` flags the entries of grammar clauses, an entry of each standard's oldest edition `before`
     and one of its newest `after`, so that an edition the data does not represent is guessed to have the kinds its
     nearest neighbours have (`edition_has`). A kind its oldest edition lacks has no entry there, so none flagged
-    `before`."""
+    `before`; nor has a kind that edition added, one of the schemas `added` (Python Patterns' every kind, added with
+    Python 3.10), as a `removed` grammar clause has none: an edition before the data is guessed, as no entry reaches
+    it, to lack it. By default, a kind the oldest edition has is one the editions before it had too."""
     def entry(kind: Any, flags: Sequence[str]) -> Any:
+        flags = [flag for flag in flags if not (flag == "before" and any(kind is new for new in added))]
         if not flags:
             return kind
         return lambda t: [getattr(t.kind(kind), flag)(True) for flag in flags]

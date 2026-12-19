@@ -1911,7 +1911,7 @@ coordinator's merge and decisions (302 to 310). Each choice where the design and
      assertion's `assertionKind`, `negate` and `alternatives` (a lookahead's); a backreference's `ref`, a number, as no
      grammar names a group; a class atom's `name`.
 297. **Editions** *(agent)*: C++'s three, C++17, C++20 and C++23, every kind in each: [re.grammar] is the same in the
-     three.
+     three. Superseded by item 462: from C++11, C++'s five.
 298. **Its printer is its own** *(agent)*: its terms hold no other dialect's, and no subterm of another dialect is
      one, so it shares nothing with the C family's printer but its reading of invalid syntax; the grammar, which a term
      alone does not say, is the context it writes in (a BRE's `\(...\)` and `\{m,n\}`, awk's escapes, ECMAScript's).
@@ -3247,6 +3247,63 @@ neighbours', else allowed".
      languages, writes C2y, C99 and an edition between two by hand into C, listing no kinds: C2y has the kinds C23
      flags `after`, C99 those C11 flags `before`, the one between none, and C17 exactly its own. The corpus is
      unchanged. The version: 0.19.1, a fix (PRI-031).
+
+## Settled in a dialect's kinds added at its oldest edition, for the user's review
+
+`editions_spec` (`editionsSpec`) flagged `before` every kind of a dialect's oldest edition (item 454), as though the
+dialect's data started where its language does. Python Patterns' starts at Python 3.10, where patterns were added, so
+`edition_has` guessed a Python 3.0 to 3.9 the data does not represent to have its kinds. As the user decided, mirroring
+`removed(clause)`, which already keeps a grammar clause an edition removed from being flagged `before`: a dialect tells
+`editions_spec` which kinds of its oldest edition were added there, and their entries get no `before`.
+
+461. **A kind its oldest edition added**: `editions_spec(editions, kinds, added=())` (`editionsSpec(editions, kinds,
+     added = [])`), `added` the schemas of the kinds each standard's oldest edition added, compared by identity, whose
+     entries there are not flagged `before`, as a `removed` grammar clause's are not; by default a kind the oldest
+     edition has is one the editions before it had too, as before. Python Patterns' `define` passes every one of its
+     kinds, added with 3.10: its 3.10 entries carry no flag, its 3.15 entries `after`, so that `edition_has` guesses a
+     Python 3.9 to lack them and a Python 3.16 to have them. Python Patterns has no grammar clauses, so nothing else
+     needs the marker. The other dialects keep their flags *(agent)*: each one's oldest stored edition is its family's
+     oldest of that standard (SystemVerilog's Patterns, Assertions and Constraints start at IEEE 1800-2005, the first
+     edition of their standard, IEEE 1364 being another), or holds kinds added in earlier editions as well as some
+     added there (C11's `_Generic` and `_Alignof`, C++17's fold expressions; C++ RegExp's `std::regex`, from C++11, at
+     C++17), which a per-kind decision the user has not taken would mark. Tests: FRM-14, in both languages, a Python
+     3.9 lacking and a Python 3.16 having every one of Python Patterns' kinds; PYP-06, the flags on its 3.10 and 3.15
+     entries. The corpus and the completeness data are unchanged. The version: 0.19.2, a fix (PRI-031).
+
+As the user decided, extending this before it merges: the same marker for the C family's kinds the standards plainly
+date to their dialect's oldest edition, and C++ RegExp's data started where `std::regex` was added.
+
+462. **The C family's kinds added at their oldest editions**: each dialect's kinds of its oldest edition checked against
+     its standard, and only those the standard plainly dates to that edition passed as `added`:
+     - C: `genericselection` (`_Generic`) and `alignofexpression` (`_Alignof`), C11's. Its other kinds are older:
+       `designatedinitializer` and `compoundliteralexpression` C99's, the rest C89's; C11's `u`, `U` and `u8` prefixes
+       are values of `literal`'s `prefix`, a C89 kind, and no grammar clause records them.
+     - C Types: none. Its kinds, `typeid` and `enumerator`, are C89's; C11's `_Atomic(type)` and `_Alignas` are its
+       helpers (`AtomicTypeSpecifier`, `AlignasSpecifier`), not kinds, which `HasStandard` does not record, and no
+       grammar clause records them either; `_Static_assert`, `_Noreturn` and `_Thread_local` are no kind of an
+       expression dialect (a declaration, a function specifier and a storage class: mbse-programs' grammar, or a
+       `DeclSpecifier`'s keyword).
+     - C++: `foldexpression`, C++17's. Its other kinds are older: `constant` (`nullptr`), `userdefinedliteral`,
+       `lambdaexpression`, `sizeofpackexpression`, `alignofexpression`, `noexceptexpression` and `packexpansion`
+       C++11's, the rest C++98's; C++20's four have no entry at C++17. Structured bindings are a helper
+       (`StructuredBindingDeclarator`), `if constexpr` a statement (mbse-programs'), `[[...]]` attribute specifiers
+       helpers, and class template argument deduction no syntax of its own (a `functionalcastexpression` or a
+       declaration naming a template), so none is a kind with an entry to mark.
+     - C++ RegExp: its data starts at C++11, which added `std::regex` ([re.grammar]), ISO/IEC 14882:2011 and 2014,
+       C++11 and C++14, written beside C++17 to C++23 as each edition is, every kind in each, and every kind passed
+       as `added`, so that C++98 and C++03 are guessed to lack them and C++26 to have them. The completeness data's
+       `checked` still names the drafts its productions were written from (N4659, N4861, N4950): C++11's and C++14's
+       were not read for this *(agent)*.
+     Tests: FRM-13, in both languages, C11's entries flagged `before` but two, and C++ RegExp's five editions; FRM-14:
+     an unrepresented C99 lacks `genericselection` and `alignofexpression`, C2y has them; C++14 lacks `foldexpression`
+     and has `lambdaexpression`, C++26 has `foldexpression`; C++03 lacks C++ RegExp's kinds, C++26 has them; XRX-07:
+     C++ RegExp's editions, C++11's and C++14's entries flagged no `before`, C++23's `after`. Tutorial 8.10 rerun in
+     both languages (step 08.10.6 lists the five editions). The corpus is unchanged: its `standards` case is C23's.
+     - C Preprocessor, as the user then decided: `hasincludeexpression` (`__has_include`), C++17's, the oldest C++
+       edition it covers, so that an unrepresented C++14 is guessed to lack it and C++26 to have it. It is C23's too,
+       but C's oldest edition there is C11, which lacks it, so no C entry is flagged `before` and C's side needs no
+       marker. Tests: FRM-13, C++17's entries flagged `before` but one; FRM-14, C++14 and C++26 guessed.
+     The version: 0.19.2, unreleased.
 
 ## What stage 2b needed (done)
 
