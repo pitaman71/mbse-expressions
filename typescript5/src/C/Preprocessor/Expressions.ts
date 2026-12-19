@@ -62,8 +62,9 @@
  *
  * The editions it covers are data, which `define` writes: C's and C++'s (C11, C17, C23, C++17, C++20 and C++23), each
  * with its own kinds it has, by membership (`ONLY`), every kind in every edition but `elifdefdirective`, C23's and
- * C++23's (mbse-programs' `both(2023, 2023)`), and `hasincludeexpression`, C23's and C++17's to C++23's; and its
- * grammar clauses (`GRAMMAR_CLAUSES`), each allowed or forbidden by each edition: a directive's name within
+ * C++23's (mbse-programs' `both(2023, 2023)`), and `hasincludeexpression`, C23's and C++17's to C++23's, added with
+ * C++17, C++'s oldest here, so not guessed for a C++14 (`Standards.editionsSpec`'s `added`; C23 is not C's oldest, C11
+ * is, which lacks it); and its grammar clauses (`GRAMMAR_CLAUSES`), each allowed or forbidden by each edition: a directive's name within
  * `otherdirective`, `#warning` (C23, C++23) and `#embed` (C23). `DIALECT` reads its kinds and the terms of C's
  * and C++'s expressions and types, which its conditions and items hold. Simplification leaves each of its kinds in the
  * residual, named. Its terms are written through the builders (mbse-basis [PRI-019: fluent builder
@@ -260,9 +261,9 @@ export function install(txn: any): any {
 /**
  * C Preprocessor's dialect as data: the singleton `Expressions.C.Preprocessor` owning the editions it covers, by
  * designation (`standards`), C's ISO/IEC 9899:2011, 2018 and 2024 and C++'s ISO/IEC 14882:2017, 2020 and 2024, each with
- * its formal reference's parts, its common name and its own kinds it has (`ONLY`), and its grammar clauses by name
- * (`grammar_clauses`), each allowed or forbidden by each edition (`GRAMMAR_CLAUSES`). Run after `install`, in a
- * transaction of its own; run again, it writes nothing. Its frame binds the dialect (`dialect`), each edition by its
+ * its formal reference's parts, its common name and its own kinds it has (`ONLY`), C++17's `hasincludeexpression` added
+ * there, not flagged `before`, and its grammar clauses by name (`grammar_clauses`), each allowed or forbidden by each
+ * edition (`GRAMMAR_CLAUSES`). Run after `install`, in a transaction of its own; run again, it writes nothing. Its frame binds the dialect (`dialect`), each edition by its
  * common name spelled as an identifier (`C11`, `Cpp17`) and each grammar clause by its index (`grammar_clause_0`).
  */
 export function define(txn: any): any {
@@ -295,9 +296,11 @@ export function define(txn: any): any {
         ["C++20"]),
       (_: any) => _.Cpp23.bodies(["org.iso", "ch.iec"]).number("14882").revision((r: any) => r.year(2024n)).names(
         ["C++23"]),
-      // --- the kinds each edition has, each entry flagged by what is true beyond it ---
+      // --- the kinds each edition has, each entry flagged by what is true beyond it; `__has_include` added with
+      // C++17 (and with C23, not C's oldest here) ---
       ...FS.editionsSpec([K.C_EDITIONS, K.CPP_EDITIONS],
-        new Map([...K.C_EDITIONS, ...K.CPP_EDITIONS].map((edition) => [edition, kinds(edition)]))),
+        new Map([...K.C_EDITIONS, ...K.CPP_EDITIONS].map((edition) => [edition, kinds(edition)])),
+        every.filter((branch) => branch.name === HASINCLUDEEXPRESSION).map((branch) => branch.schema)),
       ...specs,
     ])]))]);
 }
