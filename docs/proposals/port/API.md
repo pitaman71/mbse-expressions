@@ -3298,10 +3298,12 @@ date to their dialect's oldest edition, and C++ RegExp's data started where `std
      an unrepresented C99 lacks `genericselection` and `alignofexpression`, C2y has them; C++14 lacks `foldexpression`
      and has `lambdaexpression`, C++26 has `foldexpression`; C++03 lacks C++ RegExp's kinds, C++26 has them; XRX-07:
      C++ RegExp's editions, C++11's and C++14's entries flagged no `before`, C++23's `after`. Tutorial 8.10 rerun in
-     both languages (step 08.10.6 lists the five editions). The corpus is unchanged: its `standards` case is C23's. Not
-     changed, as outside this item, and for the user: C Preprocessor's `hasincludeexpression` (`__has_include`), which
-     C++17 added, is flagged `before` at C++17, so an unrepresented C++14 is guessed to have it. The version: 0.19.2,
-     unreleased.
+     both languages (step 08.10.6 lists the five editions). The corpus is unchanged: its `standards` case is C23's.
+     - C Preprocessor, as the user then decided: `hasincludeexpression` (`__has_include`), C++17's, the oldest C++
+       edition it covers, so that an unrepresented C++14 is guessed to lack it and C++26 to have it. It is C23's too,
+       but C's oldest edition there is C11, which lacks it, so no C entry is flagged `before` and C's side needs no
+       marker. Tests: FRM-13, C++17's entries flagged `before` but one; FRM-14, C++14 and C++26 guessed.
+     The version: 0.19.2, unreleased.
 
 ## What stage 2b needed (done)
 
