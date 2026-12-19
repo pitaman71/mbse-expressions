@@ -79,7 +79,8 @@ boundaries (`Terms.boundaries`).
 The editions C++ covers are data, which `define` writes, each owned by its designation and holding the kinds it has
 (`Framework.Standards`): ISO/IEC 14882:2017, 2020 and 2024, C++17, C++20 and C++23, every kind in each but C++20's
 (`co_await`, `co_yield`, `requires` and designated initializers), in C++20 and C++23 alone (`ONLY`), and an extension in
-none. What an edition changes within a kind is data, its grammar clauses (`GRAMMAR_CLAUSES`), each allowed or forbidden
+none; `foldexpression`, which C++17 added, is not guessed for an edition before it (`Standards.editions_spec`'s
+`added`). What an edition changes within a kind is data, its grammar clauses (`GRAMMAR_CLAUSES`), each allowed or forbidden
 by each edition: C++20's `consteval`, `constinit`, `char8_t`, `<=>` and `operator<=>`, `operator co_await`, a lambda's
 template parameters and `requires`, a pack init-capture, a constrained placeholder (`Number auto`), a type parameter's
 constraint, a template template parameter's `requires` and `explicit(condition)`; C++23's lambda's attributes and
@@ -600,9 +601,10 @@ def define(txn: Any) -> Any:
     bits, radix 2, precision 8, emax 127), each rounding ties to even; and `nullptr_t`, of C++'s own kind. What C++
     leaves to the implementation is each ABI dialect's, as C's is. And the editions of C++ it covers, by designation
     (`standards`, through `Expressions.Framework.Covers`), each with its formal reference's parts, its common name and
-    the kinds it has, and its grammar clauses by name (`grammar_clauses`), each allowed or forbidden by each edition
-    (`GRAMMAR_CLAUSES`). Run after `install`, in a transaction of its own; run again, it writes nothing. Its frame binds
-    the dialect (`dialect`), each edition by its common name spelled as an identifier (`C++17` as `Cpp17`), each grammar
+    the kinds it has, C++17's `foldexpression` added there, not flagged `before`, and its grammar clauses by name
+    (`grammar_clauses`), each allowed or forbidden by each edition (`GRAMMAR_CLAUSES`). Run after `install`, in a
+    transaction of its own; run again, it writes nothing. Its frame binds the dialect (`dialect`), each edition by its
+    common name spelled as an identifier (`C++17` as `Cpp17`), each grammar
     clause by its index (`grammar_clause_0`) and each domain by its name, spelled as its schema's is:
     `store.transaction(Cpp.define)[0]["std_bfloat16_t"]`, each object by its reference (a `References.OfObject`), not a
     visitor. Within a transaction, a domain is read from the dialect:
@@ -640,8 +642,10 @@ def define(txn: Any) -> Any:
                 ["C++23"]),
             # --- its grammar clauses, each allowed or forbidden by each edition ---
             # --- the kinds each edition has, each entry flagged by what is true beyond it ---
-            # (every kind but GNU's extensions and invalid syntax, C++20's own in C++20 and C++23 alone)
-            *FS.editions_spec([C.CPP_EDITIONS], {edition: has(edition) for edition in C.CPP_EDITIONS}),
+            # (every kind but GNU's extensions and invalid syntax, C++20's own in C++20 and C++23 alone; fold
+            # expressions added with C++17)
+            *FS.editions_spec([C.CPP_EDITIONS], {edition: has(edition) for edition in C.CPP_EDITIONS},
+                              [every[FOLDEXPRESSION]]),
             *specs,
             # --- its domains ---
             lambda _: _.dialect.domains({

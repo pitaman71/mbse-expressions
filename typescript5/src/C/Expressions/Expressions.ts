@@ -68,8 +68,9 @@
  *
  * The editions C covers are data, which `define` writes, each owned by its designation and holding the kinds it has
  * (`Framework.Standards`): ISO/IEC 9899:2011, 2018 and 2024, C11, C17 and C23 (C17 is C11's corrigenda, with no new
- * syntax), every kind in each but `constant` (`nullptr`), C23's alone, and an extension in none. What an edition
- * changes within a kind is data, its grammar clauses (`GRAMMAR_CLAUSES`), each allowed or forbidden by each edition,
+ * syntax), every kind in each but `constant` (`nullptr`), C23's alone, and an extension in none; `genericselection` and
+ * `alignofexpression`, which C11 added, are not guessed for an edition before it (`Standards.editionsSpec`'s `added`).
+ * What an edition changes within a kind is data, its grammar clauses (`GRAMMAR_CLAUSES`), each allowed or forbidden by each edition,
  * C23's: a literal's digit separators, a binary integer, the suffix `wb` and the decimal floating suffixes, `true` and
  * `false`, an empty initializer, `{}`, `alignof` spelled so, and a `u8` character literal, its `prefix` and its `quote`
  * together (a grammar clause that `requires` another, `literal of a character`, which no edition names). `DIALECT`
@@ -357,8 +358,9 @@ export function install(txn: any): any {
  * (its decimal formats), each rounding ties to even; and `nullptr_t`, of C's own kind. What C leaves to the
  * implementation (`int`, `long`, `char`, `long double`, `size_t`, ...) is each ABI dialect's. And the editions of C it
  * covers, by designation (`standards`, through `Expressions.Framework.Covers`), each with its formal reference's parts,
- * its common name and the kinds it has, and its grammar clauses by name (`grammar_clauses`), each allowed or forbidden
- * by each edition (`GRAMMAR_CLAUSES`). Run after `install`, in a transaction of its own; run again, it writes nothing.
+ * its common name and the kinds it has, C11's `genericselection` and `alignofexpression` added there, not flagged
+ * `before`, and its grammar clauses by name (`grammar_clauses`), each allowed or forbidden by each edition
+ * (`GRAMMAR_CLAUSES`). Run after `install`, in a transaction of its own; run again, it writes nothing.
  * Its frame binds the dialect (`dialect`), each edition by its common name (`C11`), each grammar clause by its index
  * (`grammar_clause_0`) and each domain by its name:
  * `store.transaction(C.define)[0].get("int32_t")`, each object by its reference (a `References.OfObject`), not a
@@ -395,9 +397,11 @@ export function define(txn: any): any {
         ["C23"]),
       // --- its grammar clauses, each allowed or forbidden by each edition ---
       // --- the kinds each edition has, each entry flagged by what is true beyond it ---
-      // (every kind but GNU's extensions and invalid syntax, `constant` (`nullptr`) C23's alone)
+      // (every kind but GNU's extensions and invalid syntax, `constant` (`nullptr`) C23's alone; `_Generic` and
+      // `_Alignof` added with C11)
       ...FS.editionsSpec([C_EDITIONS], new Map(C_EDITIONS.map((edition) => [edition,
-        [...every].filter(([tag]) => tag !== CONSTANT || edition === "C23").map(([, schema]) => schema)]))),
+        [...every].filter(([tag]) => tag !== CONSTANT || edition === "C23").map(([, schema]) => schema)])),
+        [every.get(GENERICSELECTION), every.get(ALIGNOFEXPRESSION)]),
       ...specs,
       // --- its domains ---
       (_: any) => _.dialect.domains({

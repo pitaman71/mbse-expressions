@@ -46,8 +46,10 @@
  * No kind binds a name a term scopes: a capturing group is numbered, not named (ECMA-262's third edition has no named
  * group), and a backreference resolves it by its number. Its kinds are applications the framework reads by their
  * structure, of no domain known statically, and are not evaluated, each refused by its dialect's name ("Cpp RegExp regex
- * is not evaluated"). The editions it covers are data, which `define` writes, C++'s (C++17, C++20, C++23), every kind in
- * each: [re.grammar] is the same in the three. `DIALECT` reads its kinds, its family's other dialects' terms,
+ * is not evaluated"). The editions it covers are data, which `define` writes, C++'s from C++11, which added `std::regex`
+ * (C++11, C++14, C++17, C++20, C++23), every kind in each, each added with C++11 (`Standards.editionsSpec`'s `added`), so
+ * that none is guessed for C++98 or C++03: [re.grammar] is the same in the
+ * five. `DIALECT` reads its kinds, its family's other dialects' terms,
  * as each family's dialects read one another (mbse-basis [CAP-098: dialects over one framework](mbse:mbse-basis/docs/capabilities/CAP-098.md#decided-by-an-agent-for-review), "A dialect reads other dialects' terms"), and POSIX's, which a regex holds (`reads`); none of it is a reason to reinstate `Uses` (mbse-basis
  * [CAP-098: dialects over one framework](mbse:mbse-basis/docs/capabilities/CAP-098.md#decided)). Its terms are written
  * through the builders (mbse-basis [PRI-019: fluent builder syntax](mbse:mbse-basis/docs/PRINCIPLES.md#PRI-019)):
@@ -212,8 +214,9 @@ export function install(txn: any): any {
 
 /**
  * Cpp RegExp's dialect as data: the singleton `Expressions.Cpp.RegExp` owning the editions it covers, by designation
- * (`standards`), C++'s ISO/IEC 14882:2017, 2020 and 2024, each with its formal reference's parts, its common name and
- * its own kinds it has, every one in each. Run after `install`, in a transaction of its own; run again, it writes
+ * (`standards`), C++'s ISO/IEC 14882:2011, 2014, 2017, 2020 and 2024, each with its formal reference's parts, its
+ * common name and its own kinds it has, every one in each, each added with C++11, where `std::regex` was, its entries
+ * there not flagged `before`. Run after `install`, in a transaction of its own; run again, it writes
  * nothing. Its frame binds the dialect (`dialect`) and each edition by its common name spelled as an identifier
  * (`Cpp17`).
  */
@@ -221,21 +224,28 @@ export function define(txn: any): any {
   const [OWN, Standard] = [txn.Expressions.Cpp.RegExp, txn.Expressions.Framework.Standard];
   const every = (OWN.Term.as_schema().branches as readonly any[]).filter((branch) => TAGS.includes(branch.name))
     .map((branch) => branch.schema);
+  const editions = ["Cpp11", "Cpp14", "Cpp17", "Cpp20", "Cpp23"];
   return txn.uid("mbse.Expressions.Cpp.RegExp.define/1").mutations([(mu: any) => mu.upsert((u: any) => u.exists([(p: any) => p
-    .symbols({ dialect: OWN.Dialect, Cpp17: Standard, Cpp20: Standard, Cpp23: Standard })
+    .symbols({ dialect: OWN.Dialect, Cpp11: Standard, Cpp14: Standard, Cpp17: Standard, Cpp20: Standard, Cpp23: Standard })
     .spec([
       (_: any) => _.dialect.standards({
+        "ISO/IEC 14882:2011": (e: any) => e.standard(_.Cpp11),
+        "ISO/IEC 14882:2014": (e: any) => e.standard(_.Cpp14),
         "ISO/IEC 14882:2017": (e: any) => e.standard(_.Cpp17),
         "ISO/IEC 14882:2020": (e: any) => e.standard(_.Cpp20),
         "ISO/IEC 14882:2024": (e: any) => e.standard(_.Cpp23) }),
+      (_: any) => _.Cpp11.bodies(["org.iso", "ch.iec"]).number("14882").revision((r: any) => r.year(2011n)).names(
+        ["C++11"]),
+      (_: any) => _.Cpp14.bodies(["org.iso", "ch.iec"]).number("14882").revision((r: any) => r.year(2014n)).names(
+        ["C++14"]),
       (_: any) => _.Cpp17.bodies(["org.iso", "ch.iec"]).number("14882").revision((r: any) => r.year(2017n)).names(
         ["C++17"]),
       (_: any) => _.Cpp20.bodies(["org.iso", "ch.iec"]).number("14882").revision((r: any) => r.year(2020n)).names(
         ["C++20"]),
       (_: any) => _.Cpp23.bodies(["org.iso", "ch.iec"]).number("14882").revision((r: any) => r.year(2024n)).names(
         ["C++23"]),
-      // --- the kinds each edition has, each entry flagged by what is true beyond it ---
-      ...FS.editionsSpec([["Cpp17", "Cpp20", "Cpp23"]], new Map(["Cpp17", "Cpp20", "Cpp23"].map((edition) => [edition, every]))),
+      // --- the kinds each edition has, each entry flagged by what is true beyond it, each added with C++11 ---
+      ...FS.editionsSpec([editions], new Map(editions.map((edition) => [edition, every])), every),
     ])]))]);
 }
 
