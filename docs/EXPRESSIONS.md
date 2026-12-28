@@ -471,8 +471,9 @@ alike only there.
 
 - **Removing Basic** (Resolved): Basic's successor is the ISO/IEC 11404 dialect, which defines 11404's datatypes
   entirely (with mbse-schemas' `OfName`, `Intersects` and `Unions`) and their operations, and keeps Basic's expression
-  kinds and three-valued evaluation (mbse-schemas' FRAMEWORK.md, Resolved). Open: how it supplies how its values are
-  held, encoded and compared; which standards' dialects take Basic's other value domains (IEEE 754, IEEE 1164, C's
+  kinds and three-valued evaluation (mbse-schemas' FRAMEWORK.md, Resolved). Decided since: its qualities are
+  `OfName`s that its types specialize and its operations are relations, each modeled externally, by reference code or
+  in a formal logic, with no host-language protocol in mbse-schemas (Resolved, below). Open: which standards' dialects take Basic's other value domains (IEEE 754, IEEE 1164, C's
   fixed-width integers); Basic's collection operations go (decided: the quantifier stays, over an adjacency or a projection; other
   aggregate operations come from standards' or languages' dialects); and how translators through
   Basic become transform steps.
@@ -502,6 +503,18 @@ alike only there.
   unit that groups expressions, which no dialect has yet.
 
 ## Resolved
+
+- **A dialect's datatypes are modeled, not coded into mbse-schemas**, as the user decided (recorded completely in
+  mbse-schemas' FRAMEWORK.md, Resolved, "Datatypes' operations are modeled, not coded"): no protocol through which a
+  dialect's Python or TypeScript code holds, encodes and compares values in mbse-schemas ("inventing a Python-native
+  format for expressing algebras as Python source code is both out of scope and a break from the purpose and design
+  of this project by making one particular dialect the root of all"). A dialect here uses `Schemas.OfName` "to create
+  labels for qualities like 'Equatable'", which its types specialize ("by specializes, at least for now"), and
+  `Schemas.OfRelation`/`OfAdjacency` "to name operations that will have dialect-specific models", each "a - external
+  to the model b - supported by reference code in various languages that can be used by codegen without the
+  implementation on-hand c - specified in a formal logic which itself will be modeled as a dialect". A type whose values
+  are written as JSON's specializes one of mbse-schemas' plain scalars (`Schemas.Text`, `Number`, `Integer`,
+  `Boolean`).
 
 - **Dialects hold the semantics of datatypes and operations; Basic is to be removed**, as the user decided (recorded
   completely in mbse-schemas' FRAMEWORK.md, Resolved, "Semantics of datatypes and operations belong to dialects"):
